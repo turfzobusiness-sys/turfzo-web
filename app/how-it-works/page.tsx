@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import {
   Compass,
   Users,
@@ -24,15 +25,15 @@ const howToSteps = [
   },
   {
     name: "Select Date & Time Slot",
-    text: "Choose your preferred date and available time slot from real-time availability. No phone calls needed.",
+    text: "Choose your preferred date and available time slot from live facility calendars—or join an auto-waitlist (10-minute priority window) when prime hours are full.",
   },
   {
-    name: "Split & Pay Online",
-    text: "Reserve the slot instantly. Add your teammates' contacts at checkout to split the bill, allowing everyone to pay their share directly via UPI or card.",
+    name: "Apply Promo & Pay Online",
+    text: "Apply eligible promo codes, lock your slot with a 7-minute checkout hold, and pay via Cashfree (UPI, cards, net banking) or Cash at Venue where enabled.",
   },
   {
-    name: "Show Up & Play",
-    text: "Access the pitch by scanning your receipt QR code at the entrance gates. Check in and start on time.",
+    name: "Show Up, Play & Stay Notified",
+    text: "Receive automated 24-hour and 2-hour reminders, scan your instant booking QR pass at the gate, or self-reschedule eligible bookings before play.",
   },
 ];
 
@@ -53,14 +54,14 @@ const faqItems = [
       "Yes. Cancel 24+ hours before the slot for a full refund of the slot price, 6–24 hours before for a 50% refund. Cancellations under 6 hours are non-refundable. The service fee is retained in every case.",
   },
   {
-    question: "How does bill splitting work?",
+    question: "How do promo codes, checkout holds, and waitlists work?",
     answer:
-      "When you book a turf on Turfzo, you can add your teammates' contacts at checkout so players can pay their share directly online.",
+      "At checkout, you can apply valid promo codes and hold your slot for 7 minutes while paying via Cashfree (UPI, card, or net banking) or Cash at Venue where enabled. A transparent 5% platform service fee applies to cover checkout security and instant confirmations. If a prime slot is full, join the auto-waitlist to get a 10-minute priority claim alert if it opens up.",
   },
   {
-    question: "What sports can I book on Turfzo?",
+    question: "What sports and launch cities are supported on Turfzo?",
     answer:
-      "Turfzo supports football, cricket, badminton, tennis, and multipurpose sports venues across Indian cities including Mumbai and upcoming metro launches.",
+      "Turfzo supports football, cricket, badminton, tennis, and multipurpose sports venues across our 9 pre-launch cities: Mumbai, Delhi, Bangalore, Hyderabad, Chennai, Kolkata, Pune, Ahmedabad, and Chhatrapati Sambhajinagar (Aurangabad).",
   },
   {
     question: "Is online payment safe on Turfzo?",
@@ -87,30 +88,16 @@ const playerFlow = [
     desc: "Find verified pitches near you that support your sport, match format, and timing. Filter by floodlights, parking, indoor courts, and amenities.",
     tag: "Discover",
     visual: (
-      <div className="bg-surface border border-border-default rounded-2xl p-6 w-full max-w-sm font-sans text-xs space-y-3">
-        <span className="text-[9px] font-bold text-brand-lime uppercase tracking-wider block">
-          Real-time Search
-        </span>
-        <div className="bg-bg border border-border-subtle p-3 rounded-lg flex flex-col gap-1 shadow-inner">
-          <span className="text-[8px] text-text-muted">City &amp; Sport</span>
-          <div className="text-text-main font-semibold flex items-center justify-between text-[10px]">
-            <span>Mumbai · Football</span>
-            <span className="text-brand-lime">✓</span>
-          </div>
-        </div>
-        <div className="bg-bg border border-border-subtle p-3 rounded-lg flex items-center gap-3">
-          <div className="w-10 h-10 rounded bg-[#16211B] flex items-center justify-center font-bold text-xs text-brand-lime">
-            OA
-          </div>
-          <div className="flex flex-col">
-            <span className="font-bold text-text-main text-[10px]">
-              Olympic Arena
-            </span>
-            <span className="text-[8px] text-text-muted">
-              Football · Andheri West · ₹1,200/hr
-            </span>
-          </div>
-        </div>
+      <div className="relative w-[260px] sm:w-[285px] mx-auto select-none group">
+        <div className="absolute -inset-4 bg-brand-lime/[0.04] rounded-[3rem] blur-2xl pointer-events-none group-hover:bg-brand-lime/[0.08] transition-colors duration-500" />
+        <Image
+          src="/images/app-screens/mockups/mockup_player_explore.webp"
+          alt="Turfzo app Explore screen — search and discover verified turfs near you"
+          width={600}
+          height={1220}
+          className="w-full h-auto drop-shadow-[0_20px_40px_rgba(0,0,0,0.85)] rounded-[2.2rem] transition-transform duration-500 group-hover:scale-[1.02]"
+          sizes="(max-width: 640px) 260px, 285px"
+        />
       </div>
     ),
   },
@@ -121,56 +108,36 @@ const playerFlow = [
     desc: "Choose your preferred date and available hour from real-time availability. Check live slot pricing, evening peak hours, and lock your spot instantly.",
     tag: "Slot Select",
     visual: (
-      <div className="bg-surface border border-border-default rounded-2xl p-6 w-full max-w-sm font-sans text-xs space-y-3">
-        <span className="text-[9px] font-bold text-brand-lime uppercase tracking-wider block">
-          Live Booking Grid
-        </span>
-        <div className="grid grid-cols-2 gap-2 text-[10px] text-center">
-          <span className="bg-elevated text-text-muted p-2 rounded border border-border-subtle line-through">
-            05:00 PM (Booked)
-          </span>
-          <span className="bg-elevated text-text-muted p-2 rounded border border-border-subtle line-through">
-            06:00 PM (Booked)
-          </span>
-          <span className="bg-brand-lime text-black font-bold p-2 rounded border border-brand-lime shadow-sm">
-            07:00 PM (Selected)
-          </span>
-          <span className="bg-elevated text-text-main p-2 rounded border border-border-subtle">
-            08:00 PM (Available)
-          </span>
-        </div>
+      <div className="relative w-[260px] sm:w-[285px] mx-auto select-none group">
+        <div className="absolute -inset-4 bg-brand-lime/[0.04] rounded-[3rem] blur-2xl pointer-events-none group-hover:bg-brand-lime/[0.08] transition-colors duration-500" />
+        <Image
+          src="/images/app-screens/mockups/mockup_player_slot_selected.webp"
+          alt="Turfzo app Slot Selection screen — live availability grid with time slot picker"
+          width={600}
+          height={1220}
+          className="w-full h-auto drop-shadow-[0_20px_40px_rgba(0,0,0,0.85)] rounded-[2.2rem] transition-transform duration-500 group-hover:scale-[1.02]"
+          sizes="(max-width: 640px) 260px, 285px"
+        />
       </div>
     ),
   },
   {
     num: "03",
     icon: Users,
-    title: "Split & Pay Online",
-    desc: "Reserve the slot instantly. Pay securely via UPI, card, or net banking, and keep the booking breakdown transparent with no phone-call haggling.",
-    tag: "Secure Pay",
+    title: "Lock Slot & Pay Securely",
+    desc: "Apply eligible promo codes, hold the slot for 7 minutes, and complete checkout via Cashfree UPI, cards, net banking, or Cash at Venue—backed by a transparent 5% service fee.",
+    tag: "7-Min Hold",
     visual: (
-      <div className="bg-surface border border-border-default rounded-2xl p-6 w-full max-w-sm font-sans text-xs space-y-3">
-        <span className="text-[9px] font-bold text-brand-lime uppercase tracking-wider block">
-          Checkout Summary
-        </span>
-        <div className="bg-bg border border-border-subtle p-3.5 rounded-lg flex flex-col gap-2 shadow-inner text-[10px]">
-          <div className="flex justify-between border-b border-border-subtle pb-1.5 text-text-muted">
-            <span>Slot Rate</span>
-            <span>₹1,200</span>
-          </div>
-          <div className="flex justify-between font-bold text-brand-lime text-xs pt-0.5">
-            <span>5% Service Fee</span>
-            <span>₹60</span>
-          </div>
-          <div className="flex gap-1.5 mt-2">
-            <span className="flex-1 bg-elevated border border-border-default rounded p-1.5 text-center text-[8px] font-bold">
-              UPI / Cards
-            </span>
-            <span className="flex-1 bg-elevated border border-border-default rounded p-1.5 text-center text-[8px] font-bold">
-              Instant Pass
-            </span>
-          </div>
-        </div>
+      <div className="relative w-[260px] sm:w-[285px] mx-auto select-none group">
+        <div className="absolute -inset-4 bg-brand-lime/[0.04] rounded-[3rem] blur-2xl pointer-events-none group-hover:bg-brand-lime/[0.08] transition-colors duration-500" />
+        <Image
+          src="/images/app-screens/mockups/mockup_player_turf_details.webp"
+          alt="Turfzo app Turf Details screen — venue info, pricing, and booking summary"
+          width={600}
+          height={1220}
+          className="w-full h-auto drop-shadow-[0_20px_40px_rgba(0,0,0,0.85)] rounded-[2.2rem] transition-transform duration-500 group-hover:scale-[1.02]"
+          sizes="(max-width: 640px) 260px, 285px"
+        />
       </div>
     ),
   },
@@ -181,27 +148,16 @@ const playerFlow = [
     desc: "Access the pitch by showing your digital QR booking pass at the ground entrance. Your slot is reserved under your name with zero overlap.",
     tag: "Access Pass",
     visual: (
-      <div className="bg-surface border border-border-default rounded-2xl p-6 w-full max-w-sm flex flex-col items-center justify-center space-y-3">
-        <span className="text-[9px] font-bold text-brand-lime uppercase tracking-wider self-start">
-          Gate Entrance QR Pass
-        </span>
-        <div className="bg-white p-3 rounded-xl shadow-md">
-          <svg viewBox="0 0 100 100" className="w-20 h-20 text-black">
-            <rect x="0" y="0" width="30" height="30" fill="black" />
-            <rect x="5" y="5" width="20" height="20" fill="white" />
-            <rect x="10" y="10" width="10" height="10" fill="black" />
-            <rect x="70" y="0" width="30" height="30" fill="black" />
-            <rect x="75" y="5" width="20" height="20" fill="white" />
-            <rect x="80" y="10" width="10" height="10" fill="black" />
-            <rect x="0" y="70" width="30" height="30" fill="black" />
-            <rect x="5" y="75" width="20" height="20" fill="white" />
-            <rect x="10" y="80" width="10" height="10" fill="black" />
-            <rect x="40" y="40" width="20" height="20" fill="black" />
-          </svg>
-        </div>
-        <span className="text-[9px] text-brand-lime font-bold tracking-widest uppercase font-sans">
-          Entrance Pass Active
-        </span>
+      <div className="relative w-[260px] sm:w-[285px] mx-auto select-none group">
+        <div className="absolute -inset-4 bg-brand-lime/[0.04] rounded-[3rem] blur-2xl pointer-events-none group-hover:bg-brand-lime/[0.08] transition-colors duration-500" />
+        <Image
+          src="/images/app-screens/mockups/mockup_player_booking_pass_qr.webp"
+          alt="Turfzo app Booking Pass — QR code gate entry pass for the reserved slot"
+          width={600}
+          height={1220}
+          className="w-full h-auto drop-shadow-[0_20px_40px_rgba(0,0,0,0.85)] rounded-[2.2rem] transition-transform duration-500 group-hover:scale-[1.02]"
+          sizes="(max-width: 640px) 260px, 285px"
+        />
       </div>
     ),
   },
@@ -215,22 +171,16 @@ const ownerFlow = [
     desc: "List your venue with photographs, turf surface specifications, location pin, amenities, and available sports courts in minutes.",
     tag: "Setup",
     visual: (
-      <div className="bg-surface border border-border-default rounded-2xl p-6 w-full max-w-sm font-sans text-xs space-y-3">
-        <span className="text-[9px] font-bold text-brand-lime uppercase tracking-wider block">
-          Pitch Specifications
-        </span>
-        <div className="bg-bg border border-border-subtle p-3 rounded-lg flex flex-col gap-2 text-[10px]">
-          <div className="flex justify-between border-b border-border-subtle pb-1">
-            <span className="text-text-muted">Surface</span>
-            <span className="font-semibold text-text-main">FIFA-grade Turf</span>
-          </div>
-          <div className="flex justify-between">
-            <span className="text-text-muted">Amenities</span>
-            <span className="font-semibold text-text-main">
-              Floodlights, Parking
-            </span>
-          </div>
-        </div>
+      <div className="relative w-[260px] sm:w-[285px] mx-auto select-none group">
+        <div className="absolute -inset-4 bg-brand-lime/[0.04] rounded-[3rem] blur-2xl pointer-events-none group-hover:bg-brand-lime/[0.08] transition-colors duration-500" />
+        <Image
+          src="/images/app-screens/mockups/mockup_owner_my_turfs.webp"
+          alt="Turfzo Owner App — Venue management showcase"
+          width={600}
+          height={1220}
+          className="w-full h-auto drop-shadow-[0_20px_40px_rgba(0,0,0,0.85)] rounded-[2.2rem] transition-transform duration-500 group-hover:scale-[1.02]"
+          sizes="(max-width: 640px) 260px, 285px"
+        />
       </div>
     ),
   },
@@ -241,20 +191,16 @@ const ownerFlow = [
     desc: "Set operating hours, peak evening or weekend rates, and block recurring coaching or walk-in hours to eliminate double bookings.",
     tag: "Controls",
     visual: (
-      <div className="bg-surface border border-border-default rounded-2xl p-6 w-full max-w-sm font-sans text-xs space-y-3">
-        <span className="text-[9px] font-bold text-brand-lime uppercase tracking-wider block">
-          Schedule Controls
-        </span>
-        <div className="bg-bg border border-border-subtle p-3.5 rounded-lg flex flex-col gap-1.5">
-          <div className="flex items-center justify-between text-[10px]">
-            <span className="text-text-muted">Peak hour pricing</span>
-            <span className="text-brand-lime font-bold">Configured</span>
-          </div>
-          <div className="flex items-center justify-between text-[10px] pt-1">
-            <span className="text-text-muted">Zero-overlap calendar</span>
-            <span className="text-brand-lime font-bold">Enabled</span>
-          </div>
-        </div>
+      <div className="relative w-[260px] sm:w-[285px] mx-auto select-none group">
+        <div className="absolute -inset-4 bg-brand-lime/[0.04] rounded-[3rem] blur-2xl pointer-events-none group-hover:bg-brand-lime/[0.08] transition-colors duration-500" />
+        <Image
+          src="/images/app-screens/mockups/mockup_owner_slot_calendar.webp"
+          alt="Turfzo Owner App — Live Slot Calendar and schedule locks"
+          width={600}
+          height={1220}
+          className="w-full h-auto drop-shadow-[0_20px_40px_rgba(0,0,0,0.85)] rounded-[2.2rem] transition-transform duration-500 group-hover:scale-[1.02]"
+          sizes="(max-width: 640px) 260px, 285px"
+        />
       </div>
     ),
   },
@@ -265,23 +211,16 @@ const ownerFlow = [
     desc: "Track completed bookings, utilization trends, and settlements from your owner dashboard. Owners keep 95% of every slot booking.",
     tag: "Analytics",
     visual: (
-      <div className="bg-surface border border-border-default rounded-2xl p-6 w-full max-w-sm font-sans text-xs space-y-3">
-        <span className="text-[9px] font-bold text-brand-lime uppercase tracking-wider block">
-          Transparent Take Rate
-        </span>
-        <div className="bg-bg border border-border-subtle p-3 rounded-lg flex items-center justify-between shadow-inner">
-          <div className="flex flex-col">
-            <span className="text-[8px] text-text-muted uppercase">
-              Owner Share
-            </span>
-            <span className="font-sans font-extrabold text-text-main text-base mt-0.5">
-              95% per booking
-            </span>
-          </div>
-          <div className="bg-[#16211B] text-brand-lime border border-brand-lime/10 px-2 py-1 rounded text-[9px] font-bold">
-            ₹0 Listing Fee
-          </div>
-        </div>
+      <div className="relative w-[260px] sm:w-[285px] mx-auto select-none group">
+        <div className="absolute -inset-4 bg-brand-lime/[0.04] rounded-[3rem] blur-2xl pointer-events-none group-hover:bg-brand-lime/[0.08] transition-colors duration-500" />
+        <Image
+          src="/images/app-screens/mockups/mockup_owner_earnings.webp"
+          alt="Turfzo Owner App — Earnings ledger and direct 24h settlements"
+          width={600}
+          height={1220}
+          className="w-full h-auto drop-shadow-[0_20px_40px_rgba(0,0,0,0.85)] rounded-[2.2rem] transition-transform duration-500 group-hover:scale-[1.02]"
+          sizes="(max-width: 640px) 260px, 285px"
+        />
       </div>
     ),
   },

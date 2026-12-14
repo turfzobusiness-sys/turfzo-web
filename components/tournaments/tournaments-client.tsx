@@ -35,7 +35,7 @@ import {
   GiShuttlecock,
   GiTennisRacket,
   GiAmericanFootballBall,
-} from "react-icons/gi";
+} from "@/components/ui/sport-icons";
 import { Header } from "@/components/ui/header-2";
 import Footer from "@/components/Footer";
 import { convexClient } from "@/lib/convex";

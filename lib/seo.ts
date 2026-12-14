@@ -2,18 +2,26 @@ import { cache } from "react";
 import type { Metadata } from "next";
 import { convexClient } from "@/lib/convex";
 import type { Turf } from "@/lib/types";
+import { isTestVenue } from "@/lib/venue-utils";
+
+export { isTestVenue } from "@/lib/venue-utils";
 
 /**
  * SEO & programmatic indexability switches.
  *
- * - City pages auto-index PER CITY once Convex has >= 1 non-mock venue in
- *   that city (or if `CITY_PAGES_INDEXABLE` is flipped to `true`).
- * - City+Sport pages auto-index PER PAIR once Convex has >= 1 non-mock venue
- *   matching that city and sport, so empty combinations stay `noindex`.
+ * - `CITY_PAGES_INDEXABLE` is on: every city page has editorial guide
+ *   content (see lib/city-data.ts), so they are useful even before the city
+ *   has live venue inventory. This is what flips the 8 empty city hubs from
+ *   `noindex` to indexable and adds them to sitemap.xml.
+ * - `CITY_SPORT_PAGES_INDEXABLE` stays off: a city+sport page is a
+ *   commercial listing page, and with zero venues it is a doorway page. Those
+ *   pages auto-index PER PAIR once Convex has >= 1 non-mock venue matching
+ *   that city and sport, and stay `noindex` until then.
  * - `VENUE_PAGES_INDEXABLE` is enabled for non-mock live venues; seed records
  *   marked `(Mock)` stay excluded by `isTestVenue()` forever.
  */
-export const CITY_PAGES_INDEXABLE = false;
+export const CITY_PAGES_INDEXABLE = true;
+export const CITY_SPORT_PAGES_INDEXABLE = false;
 export const VENUE_PAGES_INDEXABLE = true;
 
 export const SITE_URL = "https://turfzo.app";
@@ -38,13 +46,6 @@ export const INDEXABLE_SPORT_SLUGS = [
   "tennis",
   "multipurpose",
 ] as const;
-
-/** Seed venues are named "... (Mock)" in turfzo-backend/convex/seed.ts. */
-const TEST_VENUE_NAME = /\(mock\)/i;
-
-export function isTestVenue(venue: { name?: string | null }): boolean {
-  return TEST_VENUE_NAME.test(venue.name ?? "");
-}
 
 const CITY_ALIAS_TO_SLUG: Record<string, string> = {
   bangalore: "bangalore",
@@ -134,7 +135,7 @@ export async function isCitySportIndexable(
   citySlug: string,
   sportSlug: string,
 ): Promise<boolean> {
-  if (CITY_PAGES_INDEXABLE) return true;
+  if (CITY_SPORT_PAGES_INDEXABLE) return true;
   const live = await getLiveCitySportSlugs();
   return live.has(`${citySlug.toLowerCase()}/${sportSlug.toLowerCase()}`);
 }

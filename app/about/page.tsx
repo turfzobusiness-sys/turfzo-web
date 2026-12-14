@@ -143,14 +143,15 @@ export default function AboutPage() {
               </div>
               <div>
                 <h2 className="font-sans text-xl font-bold text-text-main">
-                  Where we are launching
+                  Pre-Launch 9-City Rollout
                 </h2>
                 <p className="mt-2 text-sm text-text-muted font-sans leading-relaxed">
-                  Turfzo is launching city by city. Bangalore is the first
-                  focus. We add a venue only after the owner has been verified,
-                  so the listings you see are real and bookable. If your city is
-                  not live yet, check the explore page or contact us to request
-                  it.
+                  Turfzo is preparing for launch across 9 Indian cities—Mumbai,
+                  Delhi, Bangalore, Hyderabad, Chennai, Kolkata, Pune,
+                  Ahmedabad, and Chhatrapati Sambhajinagar (Aurangabad). We are
+                  currently onboarding Founding Partner facilities across both
+                  the Turfzo Android App and Web Partner Console, verifying every
+                  venue before opening public bookings.
                 </p>
               </div>
             </div>

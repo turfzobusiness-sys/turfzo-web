@@ -63,10 +63,10 @@ export default function OwnerRegisterPage() {
         <div className="space-y-8 max-w-md my-auto relative z-10">
           <div className="space-y-3">
             <h1 className="font-sans text-3xl lg:text-4xl font-bold text-text-main leading-tight">
-              Grow your venue business with Turfzo
+              Launch your sports venue with Turfzo
             </h1>
             <p className="font-sans text-sm text-text-muted leading-relaxed">
-              Join hundreds of arena owners who use Turfzo to automate bookings, schedule slots, and accept instant digital payouts.
+              Join Turfzo&apos;s Founding Partner cohort across our 9 pre-launch Indian cities—₹0 listing fees, ₹0 commission on cash walk-ins, 95% online payout, and instant 9:16 Story Slot Posters across Web Console and Android App.
             </p>
           </div>
 

@@ -56,12 +56,12 @@ function HeaderThemeButton({
     >
       {isDark ? (
         <>
-          <Sun className="h-4 w-4 text-amber-400 transition-transform duration-200" />
+          <Sun className="h-4 w-4 text-text-muted group-hover:text-brand-lime transition-colors duration-200" />
           {showLabel && <span className="hidden sm:inline">Light</span>}
         </>
       ) : (
         <>
-          <Moon className="h-4 w-4 text-indigo-500 transition-transform duration-200" />
+          <Moon className="h-4 w-4 text-text-muted group-hover:text-brand-lime transition-colors duration-200" />
           {showLabel && <span className="hidden sm:inline">Dark</span>}
         </>
       )}

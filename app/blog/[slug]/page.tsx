@@ -81,10 +81,10 @@ const blogPosts: Record<string, { title: string; seoTitle: string; metaDescripti
         <h3 className="text-xl font-bold mt-8 mb-4">Step 1: Finding the Right Venue on Turfzo</h3>
         <p className="mb-4">The most critical part of any tournament is the venue. You need a place with consistent playability, good lighting, and proper amenities like washrooms, first-aid, and spectator seating. Artificial turfs are the most reliable option, as they are rarely affected by bad weather.</p>
         <p className="mb-4">Using Turfzo, you can filter venues that specifically cater to large events. You can easily view the exact dimensions of the pitch, the available facilities, and book consecutive slots across multiple pitches simultaneously.</p>
-        <h3 className="text-xl font-bold mt-8 mb-4">Step 2: Leveraging Turfzo&apos;s Tournament Tools (Coming Soon)</h3>
+        <h3 className="text-xl font-bold mt-8 mb-4">Step 2: Hosting Single-Elimination Knockout Tournaments</h3>
         <p className="mb-4">We are actively building features specifically designed for organizers:</p>
         <ul className="list-disc pl-6 mb-6 space-y-2">
-          <li><strong>Bulk Booking Discounts:</strong> Seamlessly book multi-hour slots across multiple pitches at automatically applied discounted rates.</li>
+          <li><strong>Multi-Turf Bulk Slot Blocking:</strong> Owners can block windows across multiple pitches at once via the Web Console or Android App so tournament fixtures never double-book casual slots.</li>
           <li><strong>Team Registration Portals:</strong> Create a custom tournament page on Turfzo where teams can register and pay their entry fees securely.</li>
           <li><strong>Digital Fixtures:</strong> Automatically generate and share digital brackets and match schedules.</li>
         </ul>
@@ -121,14 +121,14 @@ const blogPosts: Record<string, { title: string; seoTitle: string; metaDescripti
         <p className="mb-4">Data is the new oil. The Turfzo Owner Dashboard provides real-time analytics on your booking trends. You can track:</p>
         <ul className="list-disc pl-6 mb-6 space-y-2">
           <li><strong>Peak Utilization Metrics:</strong> Exactly which hours are your most profitable.</li>
-          <li><strong>Customer Retention:</strong> Identify your most loyal teams and offer them tailored subscription packages.</li>
+          <li><strong>Customer Segmentation &amp; Retention:</strong> Automatically classify players across 6 lifecycle segments (from First-Timers to Champions and At-Risk regulars) and re-engage them with targeted promo codes.</li>
           <li><strong>Revenue Forecasting:</strong> Predict upcoming monthly revenue based on advance bookings.</li>
         </ul>
         <h3 className="text-xl font-bold mt-8 mb-4">3. Automated Financial Settlements</h3>
         <p className="mb-4">Say goodbye to chasing down late payments or manually reconciling UPI transactions at the end of the night. Turfzo handles all payment processing securely via Cashfree, ensuring that funds are automatically settled into your business account with complete transparency and zero accounting errors.</p>
         <h2 className="text-2xl font-extrabold text-text-main mt-10 mb-4">Marketing, Amplified</h2>
-        <p className="mb-4">When you list your venue on Turfzo, you instantly tap into our massive user base of active sports enthusiasts. You no longer need to spend heavily on local Facebook or Instagram ads. We drive high-intent, converting traffic directly to your digital storefront on our app.</p>
-        <p className="mb-4 font-semibold italic">Join the hundreds of turf owners who are maximizing their ROI with Turfzo. Register your facility today.</p>
+        <p className="mb-4">When you list your venue on Turfzo as a Founding Partner across our 9 launch cities, every available hour goes straight onto live searchable calendars and auto-generated 9:16 Story Slot Posters ready for WhatsApp Status and Instagram Stories—while offline walk-in cash bookings carry ₹0 Turfzo commission.</p>
+        <p className="mb-4 font-semibold italic">Become a Founding Partner across Turfzo&apos;s 9 pre-launch Indian cities and register your facility with ₹0 listing fees today.</p>
       </>
     )
   },
@@ -150,7 +150,7 @@ const blogPosts: Record<string, { title: string; seoTitle: string; metaDescripti
         <h2 className="text-2xl font-extrabold text-text-main mt-10 mb-4">The Turfzo Ideology: Democratizing Access</h2>
         <p className="mb-4">While the physical infrastructure is growing, the digital infrastructure to support it has lagged behind. This is where Turfzo enters the picture. <strong>Our ideology is rooted in the democratization of sports access.</strong> We believe that finding and booking a world-class pitch should be as easy as ordering food or hailing a cab.</p>
         <h3 className="text-xl font-bold mt-8 mb-4">Bridging the Gap</h3>
-        <p className="mb-4">By bringing hundreds of independent sports facilities onto a single, unified digital platform, Turfzo is actively organizing a highly fragmented industry. We provide a centralized hub where players can instantly discover the best infrastructure their city has to offer, compare amenities, and secure a booking.</p>
+        <p className="mb-4">By bringing verified independent sports facilities onto one unified digital platform, Turfzo is organizing a fragmented market from day one—giving players live slot visibility and instant QR gate passes while giving owners transparent payouts and real-time calendar control.</p>
         <h3 className="text-xl font-bold mt-8 mb-4">Supporting Grassroots Growth</h3>
         <p className="mb-4">By ensuring that these independent turf owners have the software tools to maximize their revenue and survive, we are indirectly ensuring the continued growth of grassroots sports infrastructure in India. When turf owners succeed, they build more facilities. When more facilities are built, more people play.</p>
         <p className="mb-4 font-semibold italic">Turfzo is proud to be the digital backbone of India&apos;s amateur sports revolution.</p>

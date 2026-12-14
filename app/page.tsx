@@ -4,14 +4,14 @@ import { buildOpenGraph } from "@/lib/seo";
 export const revalidate = 300;
 
 export const metadata: Metadata = {
-  title: { absolute: "Turfzo | Turf Booking & Sports Venue Booking in India" },
+  title: { absolute: "Turfzo | Turf Booking & Sports Venue Platform in India" },
   description:
-    "Book football turfs, cricket grounds, badminton courts and tennis venues online. Compare hourly prices and live availability on Turfzo.",
+    "Book football turfs, cricket grounds, badminton courts and tennis venues online. Live hourly calendars, waitlists, promo codes and owner software on Turfzo.",
   alternates: { canonical: "https://turfzo.app" },
   openGraph: buildOpenGraph({
-    title: "Turfzo | Turf Booking & Sports Venue Booking in India",
+    title: "Turfzo | Turf Booking & Sports Venue Platform in India",
     description:
-      "Book football turfs, cricket grounds, badminton courts and tennis venues online. Compare hourly prices and live availability on Turfzo.",
+      "Book football turfs, cricket grounds, badminton courts and tennis venues online. Live hourly calendars, waitlists, promo codes and owner software on Turfzo.",
     url: "https://turfzo.app",
   }),
 };
@@ -21,15 +21,17 @@ import Hero from "@/components/Hero";
 import PopularTurfs, { type PopularTurfItem } from "@/components/PopularTurfs";
 import Features from "@/components/Features";
 import HowItWorks from "@/components/HowItWorks";
+import TournamentsSpotlight from "@/components/TournamentsSpotlight";
+import OwnerTeaser from "@/components/OwnerTeaser";
 import CTABanner from "@/components/CTABanner";
 import HomeSeoContent, { HOME_FAQ_ITEMS } from "@/components/HomeSeoContent";
 import Footer from "@/components/Footer";
 import { FAQPageSchema } from "@/lib/schema";
 import { convexClient } from "@/lib/convex";
 import { getLocalTurfImage } from "@/lib/turf-images";
+import { isTestVenue } from "@/lib/venue-utils";
 import type { Turf } from "@/lib/types";
 
-/** Sports the product actually supports (mirrors /explore's filter list). */
 const SUPPORTED_SPORTS = [
   "Football",
   "Cricket",
@@ -38,29 +40,34 @@ const SUPPORTED_SPORTS = [
   "Multipurpose",
 ];
 
-/**
- * Real, live venue rows for the home page.
- *
- * Replaces a hardcoded list of four invented venues with invented ratings,
- * review counts, next-slot times and prices. A backend outage or an empty
- * result yields an empty array and the section renders nothing, rather than
- * falling back to fiction.
- */
-async function loadPopularTurfs(): Promise<PopularTurfItem[]> {
+async function loadHomeMarketData(): Promise<{
+  venues: PopularTurfItem[];
+  liveVenueCount: number;
+  openTournamentCount: number;
+}> {
   let turfs: Turf[] = [];
+  let openTournamentCount = 0;
+
   try {
-    turfs = await convexClient.query<Turf[]>("turfs:getAvailable", {});
+    turfs = (await convexClient.query<Turf[]>("turfs:getAvailable", {})) ?? [];
   } catch (err) {
     console.error("Home: failed to load venues:", err);
-    return [];
   }
-  return (turfs ?? [])
-    // Keep only sports the product can actually book, so the card's
-    // sport filter always lands on a working result set.
-    .filter((t) => SUPPORTED_SPORTS.includes(t.sport_type ?? ""))
-    .slice(0, 8)
-    // "Popular" is ordered by the venue's own review count; no client-side
-    // score is invented.
+
+  try {
+    const tournaments =
+      (await convexClient.query<unknown[]>("tournaments:getOpen", {})) ?? [];
+    openTournamentCount = Array.isArray(tournaments) ? tournaments.length : 0;
+  } catch {
+    openTournamentCount = 0;
+  }
+
+  const supported = turfs.filter(
+    (t) =>
+      !isTestVenue(t) && SUPPORTED_SPORTS.includes(t.sport_type ?? ""),
+  );
+
+  const venues = [...supported]
     .sort((a, b) => (b.review_count ?? 0) - (a.review_count ?? 0))
     .slice(0, 4)
     .map((t) => ({
@@ -77,19 +84,28 @@ async function loadPopularTurfs(): Promise<PopularTurfItem[]> {
       image: getLocalTurfImage(t),
       sportFilter: t.sport_type ?? "Multipurpose",
     }));
+
+  return {
+    venues,
+    liveVenueCount: supported.length,
+    openTournamentCount,
+  };
 }
 
 export default async function Home() {
-  const venues = await loadPopularTurfs();
+  const { venues, liveVenueCount, openTournamentCount } =
+    await loadHomeMarketData();
 
   return (
     <div className="flex flex-col min-h-screen bg-bg text-text-main">
       <Header />
       <main className="flex-grow">
-        <Hero />
+        <Hero liveVenueCount={liveVenueCount} />
         <PopularTurfs venues={venues} />
-        <Features />
         <HowItWorks />
+        <Features />
+        <TournamentsSpotlight openTournamentCount={openTournamentCount} />
+        <OwnerTeaser />
         <HomeSeoContent />
         <FAQPageSchema items={HOME_FAQ_ITEMS} />
         <CTABanner />

@@ -3,7 +3,7 @@
 /**
  * Tournaments view — list the owner's tournaments, create one, open/close
  * registration, and post announcements. Wire values match tournaments.ts:
- * tournament_type individual|team, bracket single_elimination|round_robin,
+ * tournament_type individual|team, bracket single_elimination,
  * status draft|upcoming|registration_open|... The organizer is always the
  * authenticated user (the backend ignores any client-supplied id).
  */
@@ -67,7 +67,7 @@ interface FormState {
   description: string;
   sportType: string;
   tournamentType: "individual" | "team";
-  bracketType: "single_elimination" | "round_robin";
+  bracketType: "single_elimination";
   entryFee: string;
   prizePool: string;
   maxParticipants: string;
@@ -544,9 +544,7 @@ export default function TournamentsView({
                 </SelectTrigger>
                 <SelectContent className="border-border-default bg-surface">
                   <SelectItem value="team:single_elimination">Team · Knockout</SelectItem>
-                  <SelectItem value="team:round_robin">Team · Round Robin</SelectItem>
                   <SelectItem value="individual:single_elimination">Individual · Knockout</SelectItem>
-                  <SelectItem value="individual:round_robin">Individual · Round Robin</SelectItem>
                 </SelectContent>
               </Select>
             </Field>

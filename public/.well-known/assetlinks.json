@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.turfzo.app",
+      "sha256_cert_fingerprints": [
+        "7D:81:1B:98:DC:F2:2F:41:68:BB:4F:F0:69:79:DA:92:3D:51:82:CF:5F:91:89:60:3E:23:CC:48:0F:B2:98:94"
+      ]
+    }
+  }
+]

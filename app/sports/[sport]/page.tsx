@@ -21,7 +21,6 @@ import {
   INDEXABLE_CITY_SLUGS,
   INDEXABLE_SPORT_SLUGS,
   buildOpenGraph,
-  getLiveCitySlugs,
   getLiveCitySportSlugs,
   isTestVenue,
 } from "@/lib/seo";
@@ -234,10 +233,7 @@ export default async function SportLandingPage({ params }: Props) {
   const data = SPORT_DATA[key];
   if (!data) notFound();
 
-  const [liveCitySlugs, liveCitySportSlugs] = await Promise.all([
-    getLiveCitySlugs(),
-    getLiveCitySportSlugs(),
-  ]);
+  const liveCitySportSlugs = await getLiveCitySportSlugs();
 
   let liveVenues: Turf[] = [];
   if (process.env.NEXT_PUBLIC_CONVEX_DEPLOYMENT_URL) {
@@ -381,7 +377,7 @@ export default async function SportLandingPage({ params }: Props) {
                           </span>
                           {typeof v.rating === "number" && v.rating > 0 && (
                             <span className="inline-flex items-center gap-1 font-semibold text-text-main">
-                              <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+                              <Star className="w-3.5 h-3.5 fill-star text-star" />
                               {v.rating.toFixed(1)}
                             </span>
                           )}
@@ -421,17 +417,16 @@ export default async function SportLandingPage({ params }: Props) {
                     ? "CSN (Aurangabad)"
                     : citySlug.charAt(0).toUpperCase() + citySlug.slice(1);
                 const hasLiveSportCity = liveCitySportSlugs.has(`${citySlug}/${key}`);
-                const hasLiveCity = liveCitySlugs.has(citySlug);
+                // City hubs carry editorial guides and are always indexable.
+                // The city+sport listing page is linked only when it has a
+                // live venue; otherwise Google would crawl a doorway page.
                 const href = hasLiveSportCity
                   ? `/cities/${citySlug}/${key}`
-                  : hasLiveCity
-                    ? `/cities/${citySlug}`
-                    : `/explore?city=${citySlug}&sport=${key}`;
+                  : `/cities/${citySlug}`;
                 return (
                   <Link
                     key={citySlug}
                     href={href}
-                    rel={hasLiveSportCity || hasLiveCity ? undefined : "nofollow"}
                     className="bg-surface border border-border-default hover:border-brand-lime/40 rounded-lg px-3.5 py-2.5 text-xs font-semibold text-text-main hover:text-brand-lime transition-colors flex items-center justify-between"
                   >
                     <span>{label}</span>
