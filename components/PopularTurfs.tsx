@@ -60,6 +60,7 @@ export default function PopularTurfs({ venues }: PopularTurfsProps) {
               <Link
                 key={city.query}
                 href={`/explore?city=${encodeURIComponent(city.query)}`}
+                rel="nofollow"
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-bg border border-border-default hover:border-brand-lime text-xs font-medium text-text-main transition-colors"
               >
                 <MapPin className="w-3 h-3 text-brand-lime" />
@@ -106,6 +107,7 @@ export default function PopularTurfs({ venues }: PopularTurfsProps) {
               >
                 <Link
                   href={bookHref}
+                  rel="nofollow"
                   className="relative w-full aspect-[4/3] overflow-hidden bg-surface block"
                 >
                   <Image
@@ -140,7 +142,7 @@ export default function PopularTurfs({ venues }: PopularTurfsProps) {
                       )}
                     </div>
 
-                    <Link href={bookHref}>
+                    <Link href={bookHref} rel="nofollow">
                       <h3 className="font-sans text-base font-bold text-text-main group-hover:text-brand-lime transition-colors line-clamp-1">
                         {venue.name}
                       </h3>

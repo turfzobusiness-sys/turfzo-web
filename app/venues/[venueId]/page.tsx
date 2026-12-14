@@ -231,7 +231,7 @@ export default async function VenuePage({ params, searchParams }: Props) {
                   <span className="text-3xl font-extrabold text-text-main tabular-nums">₹{turf.price_per_hour}</span>
                   <span className="text-text-muted text-sm"> / hour</span>
                 </div>
-                <Link href={bookingHref} className="w-full bg-brand-lime hover:bg-brand-lime-hover text-white dark:text-black font-sans font-bold text-sm py-4 px-6 rounded-md flex justify-center items-center gap-2 transition-all">
+                <Link href={bookingHref} rel="nofollow" className="w-full bg-brand-lime hover:bg-brand-lime-hover text-white dark:text-black font-sans font-bold text-sm py-4 px-6 rounded-md flex justify-center items-center gap-2 transition-all">
                   Check Availability & Book
                   <ChevronRight className="w-4 h-4 stroke-[2.5]" />
                 </Link>
