@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
-import { MapPin, ChevronRight, Star } from "lucide-react";
+import { MapPin, ChevronRight, Star, CheckCircle2 } from "lucide-react";
 import { Header } from "@/components/ui/header-2";
 import Footer from "@/components/Footer";
 import {
@@ -17,43 +17,10 @@ import {
   isCitySportIndexable,
   normalizeCityToSlug,
 } from "@/lib/seo";
+import { CITY_DATA } from "@/lib/city-data";
 import { getLocalTurfImage } from "@/lib/turf-images";
 
 export const revalidate = 300;
-
-/** Geography only — see app/cities/[city]/page.tsx for why the venue counts
- *  and average prices were removed. */
-const CITY_DATA: Record<
-  string,
-  {
-    name: string;
-    displayName?: string;
-    extraKeywords?: string[];
-    state: string;
-    highlights: string[];
-  }
-> = {
-  bangalore: { name: "Bangalore", state: "Karnataka", highlights: ["HSR Layout", "Koramangala", "Indiranagar", "Whitefield", "Marathahalli"] },
-  mumbai: { name: "Mumbai", state: "Maharashtra", highlights: ["Andheri", "Bandra", "Powai", "Lower Parel", "Goregaon"] },
-  delhi: { name: "Delhi", state: "Delhi", highlights: ["Saket", "Hauz Khas", "Dwarka", "Rohini", "Vasant Kunj"] },
-  hyderabad: { name: "Hyderabad", state: "Telangana", highlights: ["Gachibowli", "Jubilee Hills", "Madhapur", "Kondapur", "Banjara Hills"] },
-  pune: { name: "Pune", state: "Maharashtra", highlights: ["Koregaon Park", "Viman Nagar", "Kothrud", "Baner", "Hinjewadi"] },
-  chennai: { name: "Chennai", state: "Tamil Nadu", highlights: ["T Nagar", "Anna Nagar", "Adyar", "Velachery", "OMR"] },
-  kolkata: { name: "Kolkata", state: "West Bengal", highlights: ["Salt Lake", "Park Street", "Ballygunge", "New Town", "Howrah"] },
-  ahmedabad: { name: "Ahmedabad", state: "Gujarat", highlights: ["Satellite", "Bodakdev", "Vastrapur", "SG Highway", "Prahlad Nagar"] },
-  aurangabad: {
-    name: "Chhatrapati Sambhajinagar",
-    displayName: "Chhatrapati Sambhajinagar (Aurangabad / CSN)",
-    extraKeywords: [
-      "turf in csn",
-      "football turf in csn",
-      "turf booking aurangabad",
-      "box cricket in csn",
-    ],
-    state: "Maharashtra",
-    highlights: ["CIDCO", "Osmanpura", "Garkheda", "Jalna Road", "Beed Bypass"],
-  },
-};
 
 /**
  * Sports Turfzo actually supports. "pickleball" was listed here and in the
@@ -61,6 +28,24 @@ const CITY_DATA: Record<
  * slot, pricing or venue data — so it is dropped.
  */
 const SPORTS = ["football", "cricket", "badminton", "tennis", "multipurpose"];
+
+/**
+ * What the sport looks like in practice, independent of city. Used to give
+ * city+sport pages real substance while they are still waiting for their
+ * first venue (they stay `noindex` until one exists — see lib/seo.ts).
+ */
+const SPORT_SCENE: Record<string, string> = {
+  football:
+    "Football on turf is usually five-a-side or seven-a-side on artificial grass with rubber infill. Hourly bookings include the pitch and floodlights, and most groups split the cost across the squad. Confirm the surface and footwear rules with the venue before you play.",
+  cricket:
+    "Box cricket is played inside netted cages with a turf or matting wicket, which keeps the ball in play and the game fast. Practice nets suit smaller groups and coaching sessions. Venues usually provide stumps; check whether bats, balls and protective gear are included or rented separately.",
+  badminton:
+    "Indoor badminton uses wooden or synthetic mat courts with non-marking shoes required. Singles and doubles sessions are booked by the hour, and rackets or shuttlecocks may be available at reception. Peak evening courts often belong to academies, so check availability before you plan a regular game.",
+  tennis:
+    "Tennis bookings are hourly hard or clay court reservations. Floodlights may cost extra at some venues, and coaching or ball-machine sessions are often booked separately. Clay courts need appropriate footwear and may be unavailable after heavy rain.",
+  multipurpose:
+    "Multipurpose turfs convert between football, box cricket and training formats. They suit mixed groups, corporate sports days and multi-sport sessions, but the available markings and equipment vary by venue — confirm the setup before booking.",
+};
 
 type Props = { params: Promise<{ city: string; sport: string }> };
 
@@ -132,6 +117,7 @@ export default async function CitySportPage({ params }: Props) {
     { question: `How much does a ${formattedSport} turf cost in ${data.name}?`, answer: `Prices are set by each venue and shown on its card, so they vary. Open the explore page filtered to ${data.name} to see every listed rate, then confirm the exact price for your slot at checkout.` },
     { question: `Where are the best ${formattedSport} venues in ${data.name}?`, answer: `You can browse across ${data.name} from the explore page. Areas worth checking include ${data.highlights.join(", ")}.` },
     { question: `Do ${formattedSport} turfs in ${data.name} provide equipment?`, answer: `Each venue lists its own amenities, including whether equipment rental is available. Check the venue's "What this turf offers" section before you book.` },
+    data.localFaq,
   ];
 
   return (
@@ -257,7 +243,7 @@ export default async function CitySportPage({ params }: Props) {
                           </span>
                           {typeof v.rating === "number" && v.rating > 0 && (
                             <span className="inline-flex items-center gap-1 font-semibold text-text-main shrink-0 ml-2">
-                              <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+                              <Star className="w-3.5 h-3.5 fill-star text-star" />
                               {v.rating.toFixed(1)}
                             </span>
                           )}
@@ -286,33 +272,23 @@ export default async function CitySportPage({ params }: Props) {
             </section>
           )}
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            <div className="lg:col-span-8 flex flex-col gap-6">
-              <h2 className="font-sans font-bold text-2xl text-text-main tracking-tight text-left">Browse {data.name} by area</h2>
-              <p className="text-sm text-text-muted font-sans -mt-3">
-                These links open the live explore page filtered to {formattedSport.toLowerCase()} in {data.name}.
-              </p>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {data.highlights.map((area) => (
-                  <Link key={area} href={`/explore?city=${citySlug}&sport=${sportSlug}`} rel="nofollow"
-                    className="bg-surface border border-border-default hover:border-border-strong rounded-xl p-5 flex items-center justify-between transition-all">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-full bg-elevated flex items-center justify-center text-text-main">
-                        <MapPin className="w-5 h-5" />
-                      </div>
-                      <div>
-                        <span className="font-sans font-bold text-sm text-text-main block">{area}</span>
-                        <span className="text-[10px] text-text-muted">{data.name}, {data.state}</span>
-                      </div>
-                    </div>
-                    <ChevronRight className="w-4 h-4 text-text-muted" />
-                  </Link>
-                ))}
+          <section className="mb-14" aria-label={`${formattedSport} in ${data.name}`}>
+            <h2 className="font-sans font-bold text-2xl text-text-main tracking-tight text-left">
+              {formattedSport} in {data.displayName ?? data.name}
+            </h2>
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start mt-5">
+              <div className="lg:col-span-8 flex flex-col gap-4">
+                <p className="text-sm sm:text-base text-text-muted font-sans leading-relaxed">
+                  {data.intro[0]}
+                </p>
+                <p className="text-sm sm:text-base text-text-muted font-sans leading-relaxed">
+                  {SPORT_SCENE[sportSlug] ?? SPORT_SCENE.multipurpose}
+                </p>
+                <p className="text-sm sm:text-base text-text-muted font-sans leading-relaxed">
+                  {data.sportsScene}
+                </p>
               </div>
-            </div>
-
-            <div className="lg:col-span-4 flex flex-col gap-6">
-              <div className="bg-surface border border-border-default rounded-xl p-6 text-left shadow-sm">
+              <aside className="lg:col-span-4 bg-surface border border-border-default rounded-xl p-6 text-left shadow-sm">
                 <h3 className="font-sans font-bold text-base text-text-main tracking-tight pb-3 border-b border-border-subtle mb-4">
                   Quick facts
                 </h3>
@@ -330,6 +306,50 @@ export default async function CitySportPage({ params }: Props) {
                   </Link>
                   .
                 </p>
+              </aside>
+            </div>
+          </section>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <div className="lg:col-span-8 flex flex-col gap-6">
+              <h2 className="font-sans font-bold text-2xl text-text-main tracking-tight text-left">Browse {data.name} by area</h2>
+              <p className="text-sm text-text-muted font-sans -mt-3">
+                These links open the live explore page filtered to {formattedSport.toLowerCase()} in {data.name}.
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {data.highlights.map((area) => (
+                  <Link key={area} href={`/explore?city=${citySlug}&sport=${sportSlug}`} rel="nofollow"
+                    className="bg-surface border border-border-default hover:border-border-strong rounded-xl p-5 flex items-start justify-between gap-3 transition-all">
+                    <div className="flex items-start gap-3">
+                      <div className="w-10 h-10 rounded-full bg-elevated flex items-center justify-center text-text-main shrink-0">
+                        <MapPin className="w-5 h-5" />
+                      </div>
+                      <div>
+                        <span className="font-sans font-bold text-sm text-text-main block">{area}</span>
+                        <span className="text-[11px] text-text-muted block mt-1 leading-relaxed">
+                          {data.areaNotes[area] ?? `${data.name}, ${data.state}`}
+                        </span>
+                      </div>
+                    </div>
+                    <ChevronRight className="w-4 h-4 text-text-muted shrink-0 mt-2" />
+                  </Link>
+                ))}
+              </div>
+            </div>
+
+            <div className="lg:col-span-4 flex flex-col gap-6">
+              <div className="bg-surface border border-border-default rounded-xl p-6 text-left shadow-sm">
+                <h3 className="font-sans font-bold text-base text-text-main tracking-tight pb-3 border-b border-border-subtle mb-4">
+                  Booking tips for {data.name}
+                </h3>
+                <ul className="flex flex-col gap-3 text-xs font-sans text-text-muted">
+                  {data.bookingTips.map((tip) => (
+                    <li key={tip} className="flex items-start gap-2">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-brand-lime shrink-0 mt-0.5" />
+                      <span className="leading-relaxed">{tip}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
             </div>
           </div>

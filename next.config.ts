@@ -125,6 +125,24 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      // Legacy top-level paths that do not have a page of their own. They
+      // showed up in Search Console as 404s; send them to the listing page
+      // instead of a dead end.
+      {
+        source: "/turfs",
+        destination: "/explore",
+        permanent: true,
+      },
+      {
+        source: "/venues",
+        destination: "/explore",
+        permanent: true,
+      },
+      {
+        source: "/cities",
+        destination: "/explore",
+        permanent: true,
+      },
       {
         source: "/cities/csn",
         destination: "/cities/aurangabad",

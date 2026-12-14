@@ -1,53 +1,34 @@
-# Turfzo — Turf & Sports Venue Booking Platform
-> Book football turfs, cricket grounds, badminton courts, and tennis venues across India with real-time slot availability and transparent per-hour pricing.
+# Turfzo — Pre-Launch Overview
 
-Canonical URL: https://turfzo.app
+> India's hourly turf booking & facility operating platform preparing for pre-launch across 9 Indian cities. Built for players booking verified sports turfs and founding venue owners running schedules, tournaments, walk-ins, and payouts from one shared Android App and Web Partner Console.
 
-## Core Pages
-- Home: https://turfzo.app/
-- Explore & Book Turfs: https://turfzo.app/explore
-- How It Works: https://turfzo.app/how-it-works
+## Launch Stage
+- Current status: **Pre-launch** — onboarding Founding Partner sports facilities and building early player access across 9 launch cities: Mumbai, Delhi, Bangalore, Hyderabad, Chennai, Kolkata, Pune, Ahmedabad, and Chhatrapati Sambhajinagar (Aurangabad).
+- Verification rule: Every venue is reviewed before public listing goes live (target 2–4 hour verification turnaround; initial limit of 2 active turfs per owner account).
+
+## Player Features
+- Live slot calendar discovery by city, sport (Football, Cricket, Badminton, Tennis, Multi-sport), date, and amenities.
+- Transparent pricing with **5% platform service fee**, promo code support at checkout, and **7-minute atomic checkout slot lock**.
+- **Cashfree** online checkout (UPI, cards, net banking) plus **Cash at Venue** where enabled by the facility.
+- **10-minute priority auto-waitlist** for sold-out prime slots.
+- **Instant QR gate passes**, automated **24-hour and 2-hour match reminders**, and **self-service rescheduling** or policy-based cancellations (full base slot refund 24h+ before start; 50% up to 6h; service fee retained).
+- **Single-elimination knockout tournaments** (individual or team, with auto-byes, `REG-XXXXXX` QR passes, live fixtures, and owner-verified scores).
+
+## Facility Owner Platform (Web Console + Android App)
+- **₹0 listing fee**, **₹0 monthly subscription**, **95% payout** on completed online bookings & paid tournament entries, and **₹0 commission on offline/cash walk-ins**.
+- **9:16 (1080×1920) Story Slot Posters** generated directly from real-time free slots with shareable deep links (`https://turfzo.app/explore?turfId=...`).
+- Overnight & **24-hour continuous operating schedules**, dynamic time-of-day / day-of-week pricing rules, and **multi-turf bulk blocking** for tournaments or maintenance.
+- **6-tier customer CRM segmentation**, booking/revenue trend forecasts, automated reminders, and promo campaign tools.
+
+## Key URLs
+- Homepage: https://turfzo.app/
+- Explore Turfs: https://turfzo.app/explore
+- For Turf Owners (Founding Cohort): https://turfzo.app/owners
+- Partner Registration: https://turfzo.app/owners/register
+- Partner Dashboard: https://turfzo.app/owners/dashboard
 - Tournaments: https://turfzo.app/tournaments
-- List Your Turf (Venue Owners): https://turfzo.app/owners
-- About Turfzo: https://turfzo.app/about
-- Contact & Support: https://turfzo.app/contact
-
-## Browse by Sport
-- Football Turfs: https://turfzo.app/sports/football
-- Cricket Grounds & Nets: https://turfzo.app/sports/cricket
-- Badminton Courts: https://turfzo.app/sports/badminton
-- Tennis Courts: https://turfzo.app/sports/tennis
-- Multipurpose Venues: https://turfzo.app/sports/multipurpose
-
-## Browse by City (Live Availability & City Guides)
-- Live City Explorer: https://turfzo.app/explore
-- Mumbai (Active City Hub): https://turfzo.app/cities/mumbai
-- Chhatrapati Sambhajinagar (CSN / Aurangabad) Guide: https://turfzo.app/blog/turf-booking-chhatrapati-sambhajinagar-csn-aurangabad
-- Bangalore Football Guide: https://turfzo.app/blog/best-football-turfs-bangalore
-
-## Guides & Blog
-- Blog Index: https://turfzo.app/blog
-- Turf Booking in Chhatrapati Sambhajinagar (CSN / Aurangabad): https://turfzo.app/blog/turf-booking-chhatrapati-sambhajinagar-csn-aurangabad
-- How to Book a Turf Online in India: https://turfzo.app/blog/how-to-book-turf-online
-- Turf Booking Price in India (2026 Guide): https://turfzo.app/blog/turf-booking-price-india
-- Football Turf Booking in Bangalore: https://turfzo.app/blog/best-football-turfs-bangalore
-- Turf vs Ground Comparison: https://turfzo.app/blog/turf-vs-ground
-- How to Book Football Turfs Instantly: https://turfzo.app/blog/book-football-turf-instantly
-- How to Organize Local Sports Tournaments: https://turfzo.app/blog/organize-local-sports-tournaments
-- Maximize Turf ROI with Smart Slot Management: https://turfzo.app/blog/maximize-turf-roi-booking-management
-- Future of Amateur Sports Infrastructure in India: https://turfzo.app/blog/future-of-amateur-sports-india
-- Turf Quality & Injury Prevention Guide: https://turfzo.app/blog/turf-vs-ground-injury-prevention
-
-## Legal & Policies
-- Terms of Service: https://turfzo.app/terms
-- Privacy Policy: https://turfzo.app/privacy
-- Refund & Cancellation Policy: https://turfzo.app/refund-policy
-
-## Platform Facts
-- Sports supported: Football, Cricket, Badminton, Tennis, Multipurpose venues.
-- Booking pricing: Hourly rates set by each venue (INR/hr), plus a flat 5% platform service fee shown upfront before checkout.
-- Cancellation policy: 100% slot refund 24+ hours before start, 50% slot refund 6-24 hours before start, non-refundable under 6 hours (platform service fee is retained).
-- Venue owners: Free to list (₹0 monthly subscription); 95% owner payout / 5% platform commission on completed bookings, with 24-hour payout turnaround via UPI or bank transfer.
-
-## Extended Reference
-- Full summary: https://turfzo.app/llms-full.txt
+- How It Works: https://turfzo.app/how-it-works
+- About: https://turfzo.app/about
+- Contact: https://turfzo.app/contact
+- Blog & Guides: https://turfzo.app/blog
+- Full Technical & Product Context: https://turfzo.app/llms-full.txt

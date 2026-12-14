@@ -1,185 +1,188 @@
 "use client";
 
 import * as React from "react";
-import { ArrowUpRight, ShieldCheck, Zap, CircleDollarSign, RotateCcw } from "lucide-react";
+import {
+  ArrowUpRight,
+  ShieldCheck,
+  Lock,
+  BellRing,
+  CalendarClock,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
 import Image from "next/image";
 
 const FEATURES = [
   {
     num: "01",
-    title: "Verified Venues Only",
-    desc: "Every listing on Turfzo is personally inspected. We verify location accuracy, amenities, lighting quality, and turf conditions so you play exactly what you see.",
-    tag: "100% Verified",
-    icon: ShieldCheck
+    title: "Verified Arenas & Authentic Reviews",
+    desc: "Every turf passes manual location, pricing, and facility checks before going live. Only players with completed bookings can publish venue ratings.",
+    tag: "Verified Only",
+    icon: ShieldCheck,
+    screen: "/images/app-screens/player/03_player_turf_details.webp",
+    screenAlt: "Turfzo app venue details showing verified amenities, pricing, and player reviews",
   },
   {
     num: "02",
-    title: "Instant Confirmation",
-    desc: "Check real-time slots and get confirmed in under 60 seconds. Our direct integration with venue management software eliminates double bookings.",
-    tag: "Real-time",
-    icon: Zap
+    title: "Atomic 7-Minute Checkout Lock",
+    desc: "When you proceed to Cashfree checkout, your 1–4 hour slot locks server-side for 7 minutes so nobody else can book that hour mid-payment.",
+    tag: "Zero Double Bookings",
+    icon: Lock,
+    screen: "/images/app-screens/player/06_player_checkout_summary.webp",
+    screenAlt: "Turfzo checkout summary with upfront price breakdown and promo code input",
   },
   {
     num: "03",
-    title: "Transparent Pricing",
-    desc: "What you see at checkout is what you pay. The single service fee is clearly shown before you pay — nothing hidden, nothing added later.",
-    tag: "No Booking Fees",
-    icon: CircleDollarSign
+    title: "Upfront 5% Fee & Promo Codes",
+    desc: "See the exact base rate, venue promo discount, and transparent 5% customer service fee upfront before paying via UPI, Card, Netbanking, or Venue Cash.",
+    tag: "Transparent 5% Fee",
+    icon: CalendarClock,
+    screen: "/images/app-screens/player/04_player_slot_calendar.webp",
+    screenAlt: "Turfzo live 7-day slot calendar showing hourly availability and pricing",
   },
   {
     num: "04",
-    title: "Flexible Refunds & Cancellations",
-    desc: "Plans changed? Cancel with confidence. Receive automatic refunds directly to your account based on the venue's cancellation window.",
-    tag: "Hassle-free",
-    icon: RotateCcw
-  }
+    title: "Auto-Waitlists, Reschedule & Refunds",
+    desc: "Full slot? Join the waitlist for a 10-minute priority offer on cancellations. Need to move? Self-reschedule future bookings or preview exact refunds (100% 24h+, 50% 6–24h).",
+    tag: "Player Control",
+    icon: BellRing,
+    screen: "/images/app-screens/player/08_player_ticket_details.webp",
+    screenAlt: "Turfzo booking ticket details with QR pass, reschedule, and refund options",
+  },
 ];
 
-const STATS = [
-  { value: "10K+", label: "Bookings completed" },
-  { value: "100%", label: "Verified fields" },
-  { value: "25K+", label: "Active players" },
-  { value: "4.8/5", label: "User satisfaction" }
-];
-
-const IMAGES = [
-  {
-    src: "/feature_verified.jpg",
-    alt: "Verified artificial football turf pitch inspected for lighting and surface quality",
-  },
-  {
-    src: "/feature_instant.jpg",
-    alt: "Real-time hourly turf slot booking and instant confirmation",
-  },
-  {
-    src: "/feature_zero_fees.jpg",
-    alt: "Transparent per-hour sports venue pricing shown upfront at checkout",
-  },
-  {
-    src: "/feature_refunds.jpg",
-    alt: "Flexible booking cancellation and automated refund timeline",
-  },
+const SAFEGUARDS = [
+  { value: "7 Min", label: "Checkout slot lock" },
+  { value: "10 Min", label: "Waitlist offer window" },
+  { value: "24h+", label: "Full slot refund cutoff" },
+  { value: "5%", label: "Flat upfront service fee" },
 ];
 
 export default function Features() {
-  const [hoveredIdx, setHoveredIdx] = React.useState<number | null>(null);
-  
-  // Use first image as default
-  const activeImgIdx = hoveredIdx !== null ? hoveredIdx : 0;
+  const [selectedIdx, setSelectedIdx] = React.useState(0);
+  const activeFeature = FEATURES[selectedIdx];
 
   return (
-    <section id="why-choose" className="py-24 sm:py-32 bg-bg border-t border-border-default relative overflow-hidden">
+    <section
+      id="why-choose"
+      className="py-24 sm:py-32 bg-bg border-t border-border-default relative overflow-hidden"
+    >
       <div className="max-w-7xl mx-auto px-6 md:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.3fr] gap-16 lg:gap-24 items-start">
-          
-          {/* LEFT COLUMN: Sticky context, dynamic image & stats */}
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.3fr] gap-14 lg:gap-20 items-start">
+          {/* LEFT COLUMN: Context, real app screen frame & platform safeguards */}
           <div className="lg:sticky lg:top-28 space-y-8">
             <div className="space-y-4">
-              <span className="text-xs font-medium tracking-wide uppercase text-text-muted">
-                Engineered for players
+              <span className="text-xs font-semibold tracking-wider uppercase text-brand-lime">
+                Engineered for Players
               </span>
-              <h2 className="font-sans text-3xl sm:text-4xl font-bold tracking-tight text-text-main leading-[1.1]">
-                Better turf booking. <br />
-                <span className="text-text-muted">No friction.</span>
+              <h2 className="font-sans text-3xl sm:text-4xl font-extrabold tracking-tight text-text-main leading-[1.1]">
+                Built for seamless matchdays. <br />
+                <span className="text-text-muted">No hidden surprises.</span>
               </h2>
               <p className="max-w-md font-sans text-sm sm:text-base text-text-muted leading-relaxed">
-                Everything you need to secure your ground and lead your team, flat-out simplified. 
+                Every workflow from discovery to gate check-in runs on live inventory, automated alerts, and server-verified pricing.
               </p>
             </div>
 
-            {/* DYNAMIC AESTHETIC IMAGE SLIDESHOW */}
-            <div className="relative h-60 sm:h-72 w-full rounded-md border border-border-default overflow-hidden bg-surface">
-              {IMAGES.map((img, idx) => (
-                <div
-                  key={idx}
-                  className={cn(
-                    "absolute inset-0 transition-all duration-700 ease-in-out",
-                    activeImgIdx === idx 
-                      ? "opacity-100 scale-100 z-10" 
-                      : "opacity-0 scale-[1.04] z-0 pointer-events-none"
-                  )}
-                >
-                  <Image
-                    src={img.src}
-                    alt={img.alt}
-                    fill
-                    sizes="(max-width: 1024px) 100vw, 50vw"
-                    className="object-cover"
-                  />
-                  
-                </div>
-              ))}
+            {/* Real Mobile App Screen Preview */}
+            <div className="relative rounded-2xl border border-border-default bg-surface p-6 flex flex-col items-center justify-center overflow-hidden">
+              <div className="w-[210px] sm:w-[235px] aspect-[9/20] rounded-[2rem] bg-black p-1.5 border border-white/15 shadow-2xl overflow-hidden relative">
+                {FEATURES.map((feat, idx) => (
+                  <div
+                    key={feat.num}
+                    className={cn(
+                      "absolute inset-1.5 rounded-[1.6rem] overflow-hidden transition-all duration-300",
+                      selectedIdx === idx
+                        ? "opacity-100 scale-100 z-10"
+                        : "opacity-0 scale-[0.98] z-0 pointer-events-none",
+                    )}
+                  >
+                    <Image
+                      src={feat.screen}
+                      alt={feat.screenAlt}
+                      fill
+                      sizes="240px"
+                      className="object-cover object-top"
+                    />
+                  </div>
+                ))}
+              </div>
+              <p className="mt-4 text-xs font-mono text-text-muted text-center">
+                {activeFeature.num} · {activeFeature.title}
+              </p>
             </div>
 
-            {/* Flat typographic stats */}
-            <div className="grid grid-cols-2 gap-x-8 gap-y-6 pt-6 border-t border-border-default">
-              {STATS.map((stat, idx) => (
-                <div key={idx} className="space-y-1">
-                  <div className="font-sans text-2xl sm:text-3xl font-bold text-text-main">
-                    {stat.value}
+            {/* Verified Platform Rules */}
+            <div className="grid grid-cols-2 gap-x-8 gap-y-5 pt-6 border-t border-border-default">
+              {SAFEGUARDS.map((item) => (
+                <div key={item.label} className="space-y-1">
+                  <div className="font-sans text-2xl sm:text-3xl font-bold text-text-main tabular-nums">
+                    {item.value}
                   </div>
-                  <div className="font-sans text-[10px] text-text-muted font-medium tracking-wide uppercase">
-                    {stat.label}
+                  <div className="font-sans text-[11px] text-text-muted font-medium tracking-wide uppercase">
+                    {item.label}
                   </div>
                 </div>
               ))}
             </div>
           </div>
 
-          {/* RIGHT COLUMN: Premium interactive glassmorphic cards */}
-          <div className="flex flex-col gap-6">
+          {/* RIGHT COLUMN: Selectable Feature Cards */}
+          <div className="flex flex-col gap-5">
             {FEATURES.map((feature, idx) => {
-              const isHovered = hoveredIdx === idx;
+              const isSelected = selectedIdx === idx;
               const Icon = feature.icon;
-              
+
               return (
-                <div
-                  key={idx}
-                  onMouseEnter={() => setHoveredIdx(idx)}
-                  onMouseLeave={() => setHoveredIdx(null)}
+                <button
+                  key={feature.num}
+                  type="button"
+                  onMouseEnter={() => setSelectedIdx(idx)}
+                  onClick={() => setSelectedIdx(idx)}
                   className={cn(
-                    "relative p-5 sm:p-6 rounded-xl cursor-pointer select-none transition-all duration-200 ease-out",
-                    "bg-surface border border-border-default",
-                    "hover:border-border-strong hover:bg-elevated",
-                    "opacity-100"
+                    "w-full text-left relative p-5 sm:p-6 rounded-xl cursor-pointer transition-all duration-200 ease-out border",
+                    isSelected
+                      ? "bg-elevated border-brand-lime/60 shadow-sm"
+                      : "bg-surface border-border-default hover:border-border-strong hover:bg-elevated/60",
                   )}
                 >
                   <div className="flex gap-4 sm:gap-5 items-start">
-                    {/* Icon Container */}
-                    <div className="mt-1 shrink-0 text-text-secondary transition-colors duration-200 group-hover:text-text-main">
+                    <div
+                      className={cn(
+                        "mt-1 shrink-0 transition-colors duration-200",
+                        isSelected ? "text-brand-lime" : "text-text-secondary",
+                      )}
+                    >
                       <Icon className="w-5 h-5 stroke-[2]" />
                     </div>
 
-                    {/* Content */}
                     <div className="flex-grow space-y-1.5">
                       <div className="flex flex-wrap items-center justify-between gap-2.5">
-                        <h3 className="font-sans text-base sm:text-lg font-semibold text-text-main tracking-tight transition-colors duration-200 group-hover:text-text-main">
+                        <h3 className="font-sans text-base sm:text-lg font-semibold text-text-main tracking-tight">
                           {feature.title}
                         </h3>
-                        <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-elevated text-text-secondary font-semibold border border-border-default">
+                        <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-bg text-text-secondary font-semibold border border-border-default">
                           {feature.tag}
                         </span>
                       </div>
-                      
+
                       <p className="font-sans text-xs sm:text-sm text-text-muted leading-relaxed max-w-xl">
                         {feature.desc}
                       </p>
                     </div>
 
-                    {/* Subtle micro-interaction arrow */}
-                    <div className={cn(
-                      "self-start pt-1.5 opacity-0 transition-all duration-200",
-                      isHovered && "opacity-100 text-text-muted"
-                    )}>
+                    <div
+                      className={cn(
+                        "self-start pt-1.5 transition-opacity duration-200",
+                        isSelected ? "opacity-100 text-brand-lime" : "opacity-0",
+                      )}
+                    >
                       <ArrowUpRight className="w-4 h-4 stroke-[2]" />
                     </div>
                   </div>
-                </div>
+                </button>
               );
             })}
           </div>
-
         </div>
       </div>
     </section>

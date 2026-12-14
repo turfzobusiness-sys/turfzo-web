@@ -24,14 +24,12 @@ async function loadPosthog(): Promise<{
   capture?: (event: string, properties?: Record<string, unknown>) => void;
 } | null> {
   try {
-    // @ts-expect-error posthog-js is an optional dependency (not installed)
-    const sdkModule = await import(/* webpackIgnore: true */ "posthog-js");
+    const sdkModule = await import("posthog-js");
     return sdkModule.default as {
       init: (key: string, opts: Record<string, unknown>) => void;
       capture?: (event: string, properties?: Record<string, unknown>) => void;
     };
   } catch {
-    // posthog-js not installed — silently skip.
     return null;
   }
 }

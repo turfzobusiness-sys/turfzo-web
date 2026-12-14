@@ -9,7 +9,23 @@ import { MetadataRoute } from "next";
  * specific match, so listing `allow: "/"` for GPTBot & co. without the
  * disallow would have re-permitted /setup for exactly those bots.
  */
-const DISALLOW = ["/api/", "/auth/", "/.next/", "/admin/", "/setup"];
+const DISALLOW = [
+  "/api/",
+  "/auth/",
+  "/.next/",
+  "/admin/",
+  "/setup",
+  // Private, auth-gated surfaces. Each page also carries a `noindex` meta tag;
+  // the disallow keeps crawlers from spending budget on them at all.
+  "/bookings",
+  "/profile",
+  "/forgot-password",
+  "/reset-password",
+  "/owners/dashboard",
+  "/owners/onboarding",
+  "/tournaments/create",
+  "/tournaments/manage",
+];
 
 export default function robots(): MetadataRoute.Robots {
   return {

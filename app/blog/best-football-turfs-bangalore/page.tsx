@@ -272,7 +272,7 @@ export default function BestFootballTurfsBangalore() {
                 Ready to Book?
               </h3>
               <p className="text-xs text-text-muted font-sans mb-4">
-                Browse 50+ football turfs in Bangalore with real-time availability
+                Explore upcoming football turf listings in Bangalore with live slot calendars
               </p>
               <Link
                 href="/explore"

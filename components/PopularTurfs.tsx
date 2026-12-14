@@ -1,15 +1,9 @@
 import Link from "next/link";
 import Image from "next/image";
-import { Star, MapPin, ArrowRight } from "lucide-react";
+import { Star, MapPin, ArrowRight, Building2 } from "lucide-react";
+import DiscoveryGrid from "@/components/marketing/discovery-grid";
+import { LAUNCH_CITIES } from "@/lib/launch-cities";
 
-/**
- * A real venue row, as returned by `turfs:getAvailable`. Every field shown
- * below comes from the backend — the previous version of this component was a
- * hardcoded list of four venues ("Koramangala Arena Turf", "Apex Box Cricket
- * Ground", …) with invented 4.7–4.9 ratings, invented review counts, invented
- * next-slot times and invented hourly prices, plus a Tennis club for a sport
- * the explore filter does not offer.
- */
 export interface PopularTurfItem {
   id: string;
   name: string;
@@ -29,25 +23,68 @@ interface PopularTurfsProps {
 
 export default function PopularTurfs({ venues }: PopularTurfsProps) {
   if (venues.length === 0) {
-    // Say nothing rather than filling the slot with invented venues.
-    return null;
+    return (
+      <section
+        id="popular-turfs"
+        className="py-20 sm:py-24 bg-surface border-t border-border-default"
+      >
+        <div className="max-w-7xl mx-auto px-6 md:px-8 space-y-12">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div>
+              <span className="text-xs font-semibold tracking-wider uppercase text-brand-lime">
+                Pre-Launch Rollout
+              </span>
+              <h2 className="font-sans text-3xl sm:text-4xl font-extrabold tracking-tight text-text-main mt-2">
+                Sports &amp; launch cities opening soon
+              </h2>
+              <p className="mt-2 text-sm sm:text-base text-text-muted max-w-2xl font-sans">
+                We are onboarding verified founding venues city by city before public launch. Explore our supported sports or register your arena early with zero listing fee.
+              </p>
+            </div>
+            <Link
+              href="/owners/register"
+              className="inline-flex items-center gap-2 rounded-xl bg-brand-lime hover:bg-brand-lime-hover text-white dark:text-black font-sans font-bold text-sm px-5 py-3 transition-colors shrink-0 w-fit"
+            >
+              <Building2 className="w-4 h-4" />
+              Become a Founding Venue
+            </Link>
+          </div>
+
+          <DiscoveryGrid />
+
+          <div className="pt-4 border-t border-border-default flex flex-wrap items-center gap-2.5">
+            <span className="text-xs font-mono uppercase tracking-wider text-text-muted mr-1">
+              9 Launch Cities:
+            </span>
+            {LAUNCH_CITIES.map((city) => (
+              <Link
+                key={city.query}
+                href={`/explore?city=${encodeURIComponent(city.query)}`}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-bg border border-border-default hover:border-brand-lime text-xs font-medium text-text-main transition-colors"
+              >
+                <MapPin className="w-3 h-3 text-brand-lime" />
+                {city.label}
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+    );
   }
 
   return (
     <section id="popular-turfs" className="py-20 sm:py-28 bg-surface border-t border-border-default">
       <div className="max-w-7xl mx-auto px-6 md:px-8">
-        {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
           <div>
             <span className="text-xs font-semibold tracking-wider uppercase text-brand-lime">
               Live Marketplace
             </span>
             <h2 className="font-sans text-3xl sm:text-4xl font-extrabold tracking-tight text-text-main mt-2">
-              Popular sports turfs
+              Featured verified turfs
             </h2>
             <p className="mt-2 text-sm sm:text-base text-text-muted max-w-xl font-sans">
-              Real venues currently listed on Turfzo, with their own hourly rate
-              and player reviews.
+              Verified partner arenas on Turfzo with real-time slot calendars and upfront hourly pricing.
             </p>
           </div>
           <Link
@@ -59,7 +96,6 @@ export default function PopularTurfs({ venues }: PopularTurfsProps) {
           </Link>
         </div>
 
-        {/* Card grid with strict 4:3 crop */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {venues.map((venue) => {
             const bookHref = `/explore?sport=${encodeURIComponent(venue.sportFilter)}&turfId=${encodeURIComponent(venue.id)}`;
@@ -68,7 +104,6 @@ export default function PopularTurfs({ venues }: PopularTurfsProps) {
                 key={venue.id}
                 className="group bg-bg border border-border-default hover:border-brand-lime/50 rounded-xl overflow-hidden transition-all duration-200 flex flex-col shadow-sm hover:shadow-md"
               >
-                {/* Image Container with 4:3 Aspect Ratio */}
                 <Link
                   href={bookHref}
                   className="relative w-full aspect-[4/3] overflow-hidden bg-surface block"
@@ -85,7 +120,6 @@ export default function PopularTurfs({ venues }: PopularTurfsProps) {
                   </span>
                 </Link>
 
-                {/* Card HTML Information */}
                 <div className="p-4 flex-1 flex flex-col justify-between">
                   <div>
                     <div className="flex items-center justify-between gap-2 mb-1">
@@ -93,10 +127,9 @@ export default function PopularTurfs({ venues }: PopularTurfsProps) {
                         <MapPin className="w-3.5 h-3.5 text-brand-lime shrink-0" />
                         <span className="truncate">{venue.city}</span>
                       </span>
-                      {/* No rating is shown for an unrated venue. */}
                       {venue.rating != null && venue.rating > 0 && (
                         <span className="inline-flex items-center gap-1 text-xs font-semibold text-text-main shrink-0">
-                          <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+                          <Star className="w-3.5 h-3.5 fill-star text-star" />
                           {venue.rating.toFixed(1)}
                           {venue.reviews != null && venue.reviews > 0 && (
                             <span className="text-text-muted font-normal">

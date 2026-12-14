@@ -7,59 +7,59 @@ import {
   Wallet,
 } from "lucide-react";
 import { FaqAccordion } from "@/components/ui/faq-accordion";
+import { LAUNCH_CITIES } from "@/lib/launch-cities";
 
 export const HOME_FAQ_ITEMS = [
   {
     question: "How do I book a turf online?",
     answer:
-      "Open the explore page, choose your sport and city, pick a date and time slot, and pay online. You get an instant confirmation with a QR ticket.",
+      "Open the explore page, select your city and sport, pick a 1 to 4 hour slot from the live 7-day calendar, apply any promo code, and pay via Cashfree UPI, cards, net banking, or Pay at Venue. Confirmed bookings issue an instant QR gate pass.",
   },
   {
-    question: "How much does turf booking cost in India?",
+    question: "What fee does Turfzo charge players at checkout?",
     answer:
-      "Most football turfs list at ₹800 to ₹1,500 per hour, cricket grounds at ₹500 to ₹1,500, and badminton courts at ₹300 to ₹800. The exact price depends on the city, facilities, and time slot. The price shown on the venue page is the price you pay.",
+      "Each venue sets its own hourly slot rate (with dynamic off-peak or peak rules). Turfzo adds a single flat 5% service fee shown upfront before you pay — no surprise charges at the ground.",
   },
   {
-    question: "Can I book a turf for tonight?",
+    question: "What if my preferred slot is full or plans change?",
     answer:
-      "Yes, if a venue has an open slot for tonight, you can book it instantly. Live availability is shown on every venue page.",
+      "On sold-out slots you can join the waitlist and get a 10-minute priority checkout offer automatically if a booking cancels. You can also self-reschedule future bookings from My Bookings or cancel for a 100% slot refund 24+ hours ahead (50% between 6–24 hours; the 5% service fee is retained).",
   },
   {
-    question: "Does Turfzo operate in my city?",
-    answer:
-      "Turfzo is launching city by city across India — with active venues in Mumbai and upcoming partner rollouts across Bangalore, Delhi NCR, Hyderabad, and Pune. Check the explore page for live venues, or contact us to request your city.",
+    question: "Which cities is Turfzo launching in?",
+    answer: `Turfzo is launching city by city across ${LAUNCH_CITIES.length} Indian hubs: ${LAUNCH_CITIES.map((c) => c.label).join(", ")}. Founding venue onboarding is open right now — check Explore for approved venues or contact us to bring Turfzo to your locality.`,
   },
   {
-    question: "How do I list my turf on Turfzo?",
+    question: "How do venue owners list their turf before launch?",
     answer:
-      "Register at turfzo.app/owners, add your ground details, and go live after a quick review. There is no listing fee, and owners keep 95% of the slot price.",
+      "Register free at turfzo.app/owners, finish the 4-step setup (Business Profile, Venue Gallery & Hours, Bank/UPI Payout, and Submit), and get ready for launch day. Listing costs ₹0 per month; owners keep 95% of online bookings and pay ₹0 fee on walk-in cash bookings.",
   },
 ];
 
 const BENEFITS = [
   {
     icon: MapPin,
-    title: "Find a turf near you",
+    title: "Built for local discovery",
     description:
-      "Search by sport, city, date, and time. See live availability before you pay.",
+      "Filter grounds across 9 launch cities by sport, floodlights, indoor surface, parking, and open hours.",
   },
   {
     icon: Wallet,
-    title: "Know the price upfront",
+    title: "Clear upfront breakdown",
     description:
-      "Compare hourly rates and see the full price at checkout. No phone calls, no hidden charges.",
+      "See the hourly rate, venue promo code savings, and flat 5% platform fee before you confirm.",
   },
   {
     icon: CalendarCheck,
-    title: "Book in under 60 seconds",
+    title: "Atomic holds & auto-waitlists",
     description:
-      "Pay online and get an instant confirmation with a QR ticket for your slot.",
+      "7-minute checkout slot lock prevents double bookings, plus 10-minute priority waitlist offers on cancellations.",
   },
   {
     icon: Building2,
-    title: "For venue owners",
+    title: "Built for arena owners",
     description:
-      "List your ground, manage slots, and get paid from one dashboard. No listing fee.",
+      "Full Web Console + Android App: slot calendar, dynamic pricing, bulk blocks, Story Slot Posters, and 24h payouts.",
   },
 ];
 
@@ -72,16 +72,13 @@ export default function HomeSeoContent() {
       <div className="max-w-7xl mx-auto px-6 md:px-8">
         <div className="max-w-3xl">
           <span className="text-xs font-semibold tracking-wider uppercase text-brand-lime">
-            Turf booking
+            Platform Overview
           </span>
           <h2 className="font-sans text-3xl sm:text-4xl font-extrabold tracking-tight text-text-main mt-2">
-            Turf booking in India, made simple
+            Real-time turf booking &amp; venue software across India
           </h2>
           <p className="mt-4 text-sm sm:text-base text-text-muted font-sans leading-relaxed">
-            Turfzo is a turf booking platform for football, cricket, badminton,
-            and tennis. Compare hourly prices, check live availability, and book
-            a turf online in under 60 seconds. We are onboarding venues city by
-            city, so the listings you see are the ones you can actually book.
+            Turfzo connects players and verified sports venues across football, cricket, badminton, tennis, and multipurpose arenas. As we prepare for city-by-city public launch, founding facility owners can onboard early at ₹0 monthly cost and players can preview live booking flows right on the web.
           </p>
         </div>
 
@@ -112,47 +109,46 @@ export default function HomeSeoContent() {
             href="/explore"
             className="inline-flex items-center justify-center gap-2 bg-brand-lime hover:bg-brand-lime-hover text-white dark:text-black font-sans font-bold px-6 py-3 rounded-xl text-sm transition-colors"
           >
-            Book a turf
+            Explore Booking Flow
             <ArrowRight className="w-4 h-4" />
           </Link>
           <Link
             href="/owners"
             className="inline-flex items-center justify-center gap-2 border border-border-default hover:border-border-strong text-text-main font-sans font-semibold px-6 py-3 rounded-xl text-sm transition-colors"
           >
-            List your turf
+            Partner With Turfzo
           </Link>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-[0.9fr_1.1fr] gap-10 lg:gap-16 mt-20">
           <div>
             <span className="text-xs font-semibold tracking-wider uppercase text-brand-lime">
-              Turf booking FAQs
+              Booking &amp; Partner FAQs
             </span>
             <h2 className="font-sans text-2xl sm:text-3xl font-extrabold tracking-tight text-text-main mt-2">
-              Questions before you book?
+              Questions before launch?
             </h2>
             <p className="mt-3 text-sm text-text-muted font-sans leading-relaxed">
-              Short answers to the things players ask most. For the full
-              walkthrough, read the guides below.
+              Clear answers on how hourly booking, refunds, waitlists, rescheduling, and venue onboarding work on Turfzo.
             </p>
             <div className="mt-6 flex flex-col gap-3">
               <Link
                 href="/how-it-works"
                 className="text-sm font-sans font-semibold text-text-main hover:text-brand-lime transition-colors"
               >
-                How booking works
+                How booking works (Player &amp; Owner guide)
               </Link>
               <Link
-                href="/blog/how-to-book-turf-online"
+                href="/owners"
                 className="text-sm font-sans font-semibold text-text-main hover:text-brand-lime transition-colors"
               >
-                How to book a turf online
+                Turfzo Partner OS for Facility Owners
               </Link>
               <Link
-                href="/blog/turf-booking-price-india"
+                href="/refund-policy"
                 className="text-sm font-sans font-semibold text-text-main hover:text-brand-lime transition-colors"
               >
-                Turf booking price guide
+                Refund &amp; cancellation policy
               </Link>
             </div>
           </div>

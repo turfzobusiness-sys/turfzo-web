@@ -33,9 +33,9 @@ const contactFaqItems = [
     answer: `Turf owners can register and list their venue from the Owners dashboard, or email ${OWNERS_EMAIL} to get help with onboarding.`,
   },
   {
-    question: "What cities does Turfzo operate in?",
+    question: "What cities is Turfzo launching in?",
     answer:
-      "Turfzo is launching city by city across India — with live venues in Mumbai and expanding across major metros including Bangalore, Delhi NCR, Hyderabad, Pune, and Chennai. Check the explore page for current venues, or contact us to request your city.",
+      "Turfzo is preparing for pre-launch rollout across 9 Indian cities: Mumbai, Delhi, Bangalore, Hyderabad, Chennai, Kolkata, Pune, Ahmedabad, and Chhatrapati Sambhajinagar (Aurangabad). We are currently onboarding Founding Partner venues—check the explore page for verified listings or contact us to onboard your facility or request your city.",
   },
 ];
 

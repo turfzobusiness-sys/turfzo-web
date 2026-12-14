@@ -227,7 +227,7 @@ export default function HowToBookTurfOnline() {
               {[
                 { tip: "Book during off-peak hours (6-8 AM, 10 PM) for cheaper rates and better availability" },
                 { tip: "Check the turf's amenities before booking — floodlights, parking, and changing rooms vary by venue" },
-                { tip: "Add teammates' phone numbers at checkout to split the bill automatically" },
+                { tip: "Apply any valid promo code at checkout—your slot locks for 7 minutes while you complete Cashfree payment" },
                 { tip: "Screenshot your QR code ticket in case you don't have internet at the venue" },
                 { tip: "Arrive 5-10 minutes early to find parking and get settled" },
                 { tip: "Save your favorite turfs for quick rebooking next time" },
@@ -243,7 +243,7 @@ export default function HowToBookTurfOnline() {
           {/* CTA */}
           <div className="bg-brand-lime/10 border border-brand-lime/20 rounded-md p-6 mb-12 text-center">
             <h3 className="font-sans font-bold text-lg text-text-main mb-2">Ready to Book Your First Turf?</h3>
-            <p className="text-xs text-text-muted font-sans mb-4">Browse 50+ verified turfs across India</p>
+            <p className="text-xs text-text-muted font-sans mb-4">Explore upcoming & verified turfs across Turfzo&apos;s 9 launch cities</p>
             <Link href="/explore" className="inline-flex items-center gap-2 bg-brand-lime text-white dark:text-black font-sans font-bold text-sm py-3 px-8 rounded-md hover:bg-brand-lime-hover transition-all">
               Explore Turfs <ArrowRight className="w-4 h-4" />
             </Link>

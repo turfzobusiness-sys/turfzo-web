@@ -48,9 +48,10 @@ import {
   GiShuttlecock,
   GiTennisRacket,
   GiAmericanFootballBall,
-} from "react-icons/gi";
+} from "@/components/ui/sport-icons";
 import { Header } from "@/components/ui/header-2";
 import { getLocalTurfImage } from "@/lib/turf-images";
+import { isTestVenue } from "@/lib/venue-utils";
 import Footer from "@/components/Footer";
 import { convexClient } from "@/lib/convex";
 import { LAUNCH_CITIES, launchCityQueryFor } from "@/lib/launch-cities";
@@ -87,7 +88,7 @@ const exploreFaqItems = [
   {
     question: "Which cities are available on Turfzo?",
     answer:
-      "Turfzo is onboarding venues city by city — with active venues in Mumbai and expansion underway across Bangalore, Delhi NCR, Hyderabad, and Pune. Check the explore page for currently live venues, or contact us to request your city.",
+      "Turfzo is launching across 9 Indian cities—Mumbai, Delhi, Bangalore, Hyderabad, Chennai, Kolkata, Pune, Ahmedabad, and Chhatrapati Sambhajinagar (Aurangabad)—and is currently onboarding Founding Partner venues. Check the explore page for verified listings or contact us to onboard your facility or request your city.",
   },
   {
     question: "What sports can I book on Turfzo?",
@@ -668,7 +669,10 @@ export default function ExploreClient({
   const [pricePreview, setPricePreview] = useState<BookingPricePreview | null>(
     null,
   );
-  const [promoCode] = useState("");
+  const [promoInput, setPromoInput] = useState("");
+  const [appliedPromoCode, setAppliedPromoCode] = useState("");
+  const [promoError, setPromoError] = useState<string | null>(null);
+  const [applyingPromo, setApplyingPromo] = useState(false);
   const [holdSeconds, setHoldSeconds] = useState<number | null>(null);
 
   const groupedSlots = useMemo(() => {
@@ -718,10 +722,13 @@ export default function ExploreClient({
           "turfs:getAvailable",
           {},
         );
+        // Same filter as the SSR payload: seed "(Mock)" venues never render
+        // in a public listing.
+        const publicTurfs = data.filter((t) => !isTestVenue(t));
         void captureProductEvent("discovery.loaded", {
-          results_count: data.length,
+          results_count: publicTurfs.length,
         });
-        setAllTurfs(data.map(mapTurf));
+        setAllTurfs(publicTurfs.map(mapTurf));
       } catch (err) {
         console.error("Failed to fetch turfs:", err);
         if (!hasInitialTurfs) {
@@ -820,8 +827,8 @@ export default function ExploreClient({
             turf_id: selectedTurf.id,
             start_time: selectedSlot.start_time,
             end_time: selectedSlot.end_time,
-            ...(promoCode.trim()
-              ? { promo_code: promoCode.trim().toUpperCase() }
+            ...(appliedPromoCode
+              ? { promo_code: appliedPromoCode }
               : {}),
           },
         );
@@ -838,7 +845,7 @@ export default function ExploreClient({
     return () => {
       cancelled = true;
     };
-  }, [selectedTurf, selectedSlot, promoCode]);
+  }, [selectedTurf, selectedSlot, appliedPromoCode]);
 
   // 7-min hold countdown once checkout starts.
   useEffect(() => {
@@ -1086,6 +1093,9 @@ export default function ExploreClient({
       // premium/standard guess, and never exceed it.
       setAttendees((prev) => clampAttendees(prev, turf.maxPlayers));
       setSelectedDate(searchDate);
+      setPromoInput("");
+      setAppliedPromoCode("");
+      setPromoError(null);
       setViewMode("details");
       window.scrollTo({ top: 0, behavior: "smooth" });
     },
@@ -1119,6 +1129,49 @@ export default function ExploreClient({
     };
   }, [targetTurfId, allTurfs, handleOpenSlots]);
 
+  const handleApplyPromo = async () => {
+    const code = promoInput.trim().toUpperCase();
+    if (!code) {
+      setPromoError("Enter a promo code first.");
+      return;
+    }
+    if (!selectedTurf || !selectedSlot) return;
+    setApplyingPromo(true);
+    setPromoError(null);
+    try {
+      const preview = await convexClient.query<BookingPricePreview>(
+        "bookings:calculatePreview",
+        {
+          turf_id: selectedTurf.id,
+          start_time: selectedSlot.start_time,
+          end_time: selectedSlot.end_time,
+          promo_code: code,
+        },
+      );
+      if (preview.discount <= 0) {
+        setPromoError("Promo code is invalid or not applicable for this slot.");
+        return;
+      }
+      setAppliedPromoCode(code);
+      setPromoInput(code);
+      setPricePreview(preview);
+    } catch (err) {
+      setPromoError(
+        err instanceof Error
+          ? err.message
+          : "Could not apply that promo code.",
+      );
+    } finally {
+      setApplyingPromo(false);
+    }
+  };
+
+  const handleRemovePromo = () => {
+    setAppliedPromoCode("");
+    setPromoInput("");
+    setPromoError(null);
+  };
+
   const handleProceedToCheckout = () => {
     if (viewOnly) return;
     if (!selectedTimeSlot) return;
@@ -1127,6 +1180,7 @@ export default function ExploreClient({
       return;
     }
     setBookingError(null);
+    setPromoError(null);
     void captureProductEvent("booking.checkout_started", {
       sport: selectedTurf?.sport ?? "unknown",
       city: selectedTurf?.city ?? "unknown",
@@ -1234,9 +1288,7 @@ export default function ExploreClient({
           // even though the user was holding a downloaded ticket.
           payment_method:
             selectedPayment === "pay_at_venue" ? "cash" : selectedPayment,
-          ...(promoCode.trim()
-            ? { promo_code: promoCode.trim().toUpperCase() }
-            : {}),
+          ...(appliedPromoCode ? { promo_code: appliedPromoCode } : {}),
         },
         token,
       );
@@ -2520,6 +2572,9 @@ export default function ExploreClient({
                               setSelectedTimeSlot(null);
                               pendingSlotStartRef.current = null;
                               setPricePreview(null);
+                              setAppliedPromoCode("");
+                              setPromoInput("");
+                              setPromoError(null);
                               setShowCalendarBooking(false);
                             }}
                           />
@@ -2609,9 +2664,11 @@ export default function ExploreClient({
                                   <button
                                     key={slot.time}
                                     disabled={!slot.available}
-                                    onClick={() =>
-                                      setSelectedTimeSlot(slot.time)
-                                    }
+                                    onClick={() => {
+                                      setSelectedTimeSlot(slot.time);
+                                      setAppliedPromoCode("");
+                                      setPromoError(null);
+                                    }}
                                     className={`py-1.5 text-[10px] font-medium border rounded-md transition-all text-center sm:text-xs
                                       ${
                                         isSelected
@@ -2862,17 +2919,86 @@ export default function ExploreClient({
                 </div>
               </div>
 
+              {/* Promo Code */}
+              <div className="space-y-1.5">
+                <span className="block text-[10px] font-bold uppercase tracking-wider text-text-muted">
+                  Promo Code
+                </span>
+                {appliedPromoCode && pricing.discount > 0 ? (
+                  <div className="flex items-center justify-between px-3 py-2 rounded-xl border border-brand-lime/40 bg-brand-lime/10 text-xs">
+                    <div className="flex items-center gap-2 font-bold text-text-main">
+                      <Check className="w-3.5 h-3.5 text-brand-lime shrink-0" />
+                      <span>{appliedPromoCode}</span>
+                      <span className="text-brand-lime font-semibold">
+                        (−{formatPrice(pricing.discount)} saved)
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleRemovePromo}
+                      className="text-[11px] font-bold text-text-muted hover:text-text-main transition-colors cursor-pointer"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                ) : (
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="text"
+                      value={promoInput}
+                      onChange={(e) => {
+                        setPromoInput(e.target.value.toUpperCase());
+                        if (promoError) setPromoError(null);
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          e.preventDefault();
+                          void handleApplyPromo();
+                        }
+                      }}
+                      placeholder="Enter promo code (e.g. LAUNCH20)"
+                      disabled={applyingPromo}
+                      className="flex-1 h-9 px-3 rounded-xl bg-bg border border-border-default focus:border-brand-lime focus:outline-none text-xs font-semibold uppercase tracking-wider text-text-main placeholder:normal-case placeholder:tracking-normal placeholder:font-normal placeholder:text-text-muted/60"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => void handleApplyPromo()}
+                      disabled={applyingPromo || !promoInput.trim()}
+                      className="h-9 px-4 rounded-xl border border-border-default hover:border-brand-lime text-xs font-bold text-text-main hover:text-brand-lime disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer inline-flex items-center gap-1.5"
+                    >
+                      {applyingPromo ? (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      ) : (
+                        "Apply"
+                      )}
+                    </button>
+                  </div>
+                )}
+                {promoError && (
+                  <p className="text-[11px] font-medium text-red-500">
+                    {promoError}
+                  </p>
+                )}
+              </div>
+
               {/* Pricing breakdown summary */}
               <div className="bg-transparent border border-border-default rounded-xl p-4 flex flex-col gap-2 text-xs text-text-muted">
                 <div className="flex justify-between">
                   <span>Base slot price</span>
                   <span className="text-text-main tabular-nums">
-                    {formatPrice(pricing.subtotal)}
+                    {formatPrice(
+                      pricing.discount > 0
+                        ? pricing.subtotal + pricing.discount
+                        : pricing.subtotal,
+                    )}
                   </span>
                 </div>
                 {pricing.discount > 0 && (
                   <div className="flex justify-between">
-                    <span>Promo discount</span>
+                    <span>
+                      Promo discount
+                      {appliedPromoCode ? ` (${appliedPromoCode})` : ""}
+                    </span>
                     <span className="text-brand-lime tabular-nums">
                       −{formatPrice(pricing.discount)}
                     </span>

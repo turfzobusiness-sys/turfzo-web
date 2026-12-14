@@ -18,53 +18,19 @@ import {
   isCityIndexable,
   normalizeCityToSlug,
 } from "@/lib/seo";
+import { CITY_DATA } from "@/lib/city-data";
 import { getLocalTurfImage } from "@/lib/turf-images";
 
 export const revalidate = 300;
 
 /**
- * Geography only — city name, state and well-known locality names used as
- * browse entry points.
- *
- * The previous table also carried a venue count ("20+"), an average hourly
- * price ("₹1,100/hr") and a list of named venues with 4.6–4.8 ratings. None
- * of that came from the backend; it was invented, and because
- * `FAQPageSchema` publishes the same strings as structured data it was also
- * being served to search engines as fact. Numeric claims are now computed
- * from live data (see the page) or omitted.
+ * Editorial geography and sport-culture content lives in lib/city-data.ts,
+ * shared with the city+sport route. It deliberately carries no venue counts,
+ * average prices, ratings, or venue names: none of that is sourced from the
+ * backend here, and publishing invented numbers as metadata (and as FAQ
+ * structured data) is exactly what an earlier version of this page did.
+ * Numeric claims are computed from live data below or omitted.
  */
-const CITY_DATA: Record<
-  string,
-  {
-    name: string;
-    displayName?: string;
-    extraKeywords?: string[];
-    state: string;
-    highlights: string[];
-  }
-> = {
-  bangalore: { name: "Bangalore", state: "Karnataka", highlights: ["HSR Layout", "Koramangala", "Indiranagar", "Whitefield", "Marathahalli"] },
-  mumbai: { name: "Mumbai", state: "Maharashtra", highlights: ["Andheri", "Bandra", "Powai", "Lower Parel", "Goregaon"] },
-  delhi: { name: "Delhi", state: "Delhi", highlights: ["Saket", "Hauz Khas", "Dwarka", "Rohini", "Vasant Kunj"] },
-  hyderabad: { name: "Hyderabad", state: "Telangana", highlights: ["Gachibowli", "Jubilee Hills", "Madhapur", "Kondapur", "Banjara Hills"] },
-  pune: { name: "Pune", state: "Maharashtra", highlights: ["Koregaon Park", "Viman Nagar", "Kothrud", "Baner", "Hinjewadi"] },
-  chennai: { name: "Chennai", state: "Tamil Nadu", highlights: ["T Nagar", "Anna Nagar", "Adyar", "Velachery", "OMR"] },
-  kolkata: { name: "Kolkata", state: "West Bengal", highlights: ["Salt Lake", "Park Street", "Ballygunge", "New Town", "Howrah"] },
-  ahmedabad: { name: "Ahmedabad", state: "Gujarat", highlights: ["Satellite", "Bodakdev", "Vastrapur", "SG Highway", "Prahlad Nagar"] },
-  aurangabad: {
-    name: "Chhatrapati Sambhajinagar",
-    displayName: "Chhatrapati Sambhajinagar (Aurangabad / CSN)",
-    extraKeywords: [
-      "turf in csn",
-      "football turf in csn",
-      "turf booking aurangabad",
-      "football turf in aurangabad",
-      "box cricket csn",
-    ],
-    state: "Maharashtra",
-    highlights: ["CIDCO", "Osmanpura", "Garkheda", "Jalna Road", "Beed Bypass"],
-  },
-};
 
 /** Sports the product actually supports booking for. */
 const SUPPORTED_SPORTS = "football, cricket, badminton, tennis and multipurpose venues";
@@ -85,8 +51,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!data) notFound();
   const indexable = await isCityIndexable(citySlug);
   const label = data.displayName ?? data.name;
-  const title = `Turf Booking in ${label} — Areas & Prices`;
-  const description = `Find football, cricket, badminton and tennis venues in ${label} on Turfzo. Every listing shows its hourly rate, amenities and live slot availability.`;
+  const title = `Turf Booking in ${label} — Areas, Sports & Booking Tips`;
+  const description = `Turf booking guide for ${label}: where turfs cluster, which sports are popular, when to book, and live slot availability. Every listing shows its own hourly rate, amenities and availability.`;
   return {
     title,
     // No venue count and no invented "starting at" price — both were
@@ -135,13 +101,17 @@ export default async function CityPage({ params }: Props) {
     }
   }
 
-  const faqs = CITY_FAQS.map((f) => ({
-    question: f.question.replace(/{city}/g, data.name),
-    answer: f.answer
-      .replace(/{city}/g, data.name)
-      .replace(/{sports}/g, SUPPORTED_SPORTS)
-      .replace(/{highlights}/g, data.highlights.join(", ")),
-  }));
+  const faqs = [
+    ...CITY_FAQS.map((f) => ({
+      question: f.question.replace(/{city}/g, data.name),
+      answer: f.answer
+        .replace(/{city}/g, data.name)
+        .replace(/{sports}/g, SUPPORTED_SPORTS)
+        .replace(/{highlights}/g, data.highlights.join(", ")),
+    })),
+    // City-specific FAQ so no two city pages publish exactly the same FAQ set.
+    data.localFaq,
+  ];
 
   return (
     <div className="flex flex-col min-h-screen bg-bg text-text-main">
@@ -284,7 +254,7 @@ export default async function CityPage({ params }: Props) {
                           </span>
                           {typeof v.rating === "number" && v.rating > 0 && (
                             <span className="inline-flex items-center gap-1 font-semibold text-text-main shrink-0 ml-2">
-                              <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+                              <Star className="w-3.5 h-3.5 fill-star text-star" />
                               {v.rating.toFixed(1)}
                             </span>
                           )}
@@ -318,6 +288,37 @@ export default async function CityPage({ params }: Props) {
             </section>
           )}
 
+          <section className="mb-14" aria-label={`Playing sport in ${data.name}`}>
+            <h2 className="font-sans font-bold text-2xl text-text-main tracking-tight text-left">
+              Playing sport in {data.displayName ?? data.name}
+            </h2>
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start mt-5">
+              <div className="lg:col-span-8 flex flex-col gap-4">
+                {data.intro.map((paragraph) => (
+                  <p key={paragraph.slice(0, 40)} className="text-sm sm:text-base text-text-muted font-sans leading-relaxed">
+                    {paragraph}
+                  </p>
+                ))}
+                <p className="text-sm sm:text-base text-text-muted font-sans leading-relaxed">
+                  {data.sportsScene}
+                </p>
+              </div>
+              <aside className="lg:col-span-4 bg-surface border border-border-default rounded-xl p-6 shadow-sm text-left">
+                <h3 className="font-sans font-bold text-base text-text-main tracking-tight pb-3 border-b border-border-subtle mb-4">
+                  Booking tips for {data.name}
+                </h3>
+                <ul className="flex flex-col gap-3 text-xs font-sans text-text-muted">
+                  {data.bookingTips.map((tip) => (
+                    <li key={tip} className="flex items-start gap-2">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-brand-lime shrink-0 mt-0.5" />
+                      <span className="leading-relaxed">{tip}</span>
+                    </li>
+                  ))}
+                </ul>
+              </aside>
+            </div>
+          </section>
+
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             <div className="lg:col-span-8 flex flex-col gap-6">
               <h2 className="font-sans font-bold text-2xl text-text-main tracking-tight text-left">Browse {data.name} by area</h2>
@@ -327,17 +328,19 @@ export default async function CityPage({ params }: Props) {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {data.highlights.map((area) => (
                   <Link key={area} href={`/explore?city=${citySlug}`} rel="nofollow"
-                    className="bg-surface border border-border-default hover:border-border-strong rounded-xl p-5 flex items-center justify-between transition-all">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-full bg-brand-lime/10 flex items-center justify-center text-brand-lime">
+                    className="bg-surface border border-border-default hover:border-border-strong rounded-xl p-5 flex items-start justify-between gap-3 transition-all">
+                    <div className="flex items-start gap-3">
+                      <div className="w-10 h-10 rounded-full bg-brand-lime/10 flex items-center justify-center text-brand-lime shrink-0">
                         <MapPin className="w-5 h-5" />
                       </div>
                       <div>
                         <span className="font-sans font-bold text-sm text-text-main block">{area}</span>
-                        <span className="text-[10px] text-text-muted">{data.name}, {data.state}</span>
+                        <span className="text-[11px] text-text-muted block mt-1 leading-relaxed">
+                          {data.areaNotes[area] ?? `${data.name}, ${data.state}`}
+                        </span>
                       </div>
                     </div>
-                    <ChevronRight className="w-4 h-4 text-text-muted" />
+                    <ChevronRight className="w-4 h-4 text-text-muted shrink-0 mt-2" />
                   </Link>
                 ))}
               </div>

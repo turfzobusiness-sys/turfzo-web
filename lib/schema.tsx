@@ -493,3 +493,52 @@ export function ItemListSchema({ name, url, items }: ItemListSchemaProps) {
     />
   );
 }
+
+export interface SoftwareApplicationSchemaProps {
+  name: string;
+  description: string;
+  url: string;
+  applicationCategory?: string;
+  operatingSystem?: string;
+  offersDescription?: string;
+  featureList?: string[];
+}
+
+export function SoftwareApplicationSchema({
+  name,
+  description,
+  url,
+  applicationCategory = "BusinessApplication",
+  operatingSystem = "Android, Web",
+  offersDescription,
+  featureList = [],
+}: SoftwareApplicationSchemaProps) {
+  const schema = {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    name,
+    description,
+    url,
+    applicationCategory,
+    operatingSystem,
+    offers: {
+      "@type": "Offer",
+      price: "0",
+      priceCurrency: "INR",
+      ...(offersDescription && { description: offersDescription }),
+    },
+    ...(featureList.length > 0 && { featureList }),
+    provider: {
+      "@type": "Organization",
+      name: "Turfzo",
+      url: "https://turfzo.app",
+    },
+  };
+
+  return (
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: safeJsonLd(schema) }}
+    />
+  );
+}

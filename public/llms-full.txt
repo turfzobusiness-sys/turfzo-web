@@ -1,56 +1,45 @@
-# Turfzo — Complete Platform Reference for AI Systems
+# Turfzo — Complete Pre-Launch Platform Context
 
-Canonical domain: https://turfzo.app
-Contact: support@turfzo.app | owners@turfzo.app | partnerships@turfzo.app
+> Turfzo is a two-sided sports venue operating system and marketplace preparing for pre-launch in India. Both the Turfzo Android App and the Turfzo Next.js Web Platform connect directly to a single real-time backend so owners can manage slots, cash walk-ins, Story Slot Posters, tournaments, CRM segments, and payouts from mobile or desktop without desync.
 
-## Overview
-Turfzo is an Indian sports venue and turf booking platform where players discover and book hourly slots for football turfs, cricket grounds and nets, badminton courts, tennis courts, and multipurpose arenas. Venue owners manage slot schedules, dynamic pricing rules, promotions, walk-in cash bookings, tournaments, and payouts from a unified Partner Dashboard.
+## Pre-Launch Coverage (9 Cities)
+Mumbai, Delhi, Bangalore, Hyderabad, Chennai, Kolkata, Pune, Ahmedabad, Chhatrapati Sambhajinagar (Aurangabad).
 
-## For Players
-- Explore & Book (`https://turfzo.app/explore`): Filter venues by city, sport, date, price, and facilities (floodlights, parking, changing rooms, drinking water, first aid).
-- Booking Rules: Whole-hour slots (1 to 4 hours) aligned to the hour, bookable up to 7 days in advance within venue operating hours.
-- Checkout & Confirmation: Pay online via UPI, cards, or net banking (powered by Cashfree) or pay at the venue where supported. Confirmed bookings issue a QR pass.
-- Cancellation & Refunds (`https://turfzo.app/refund-policy`):
-  - 24+ hours before slot start: 100% refund of the slot price.
-  - 6 to 24 hours before slot start: 50% refund of the slot price.
-  - Less than 6 hours before slot start: non-refundable.
-  - The 5% platform service fee is retained on cancellations.
-- Tournaments (`https://turfzo.app/tournaments`): Discover local single-elimination team and individual tournaments, track standings, and register.
+Venues only become bookable once submitted through the 4-step Founding Partner onboarding wizard and approved by Turfzo admins (target verification turnaround: 2–4 hours). Owner accounts are initially capped at 2 active turf listings during onboarding.
 
-## For Venue Owners (`https://turfzo.app/owners`)
-- Cost to List: ₹0 upfront or monthly subscription fee.
-- Revenue Share: Owners keep 95% of completed online bookings; Turfzo charges a flat 5% platform commission.
-- Payouts: Direct settlement to verified UPI ID or bank account (NEFT/IMPS) with a 24-hour payout SLA.
-- Operations Tools: Atomic server-side slot locking to prevent double bookings, bulk slot blocks for coaching or maintenance, dynamic pricing rules by hour/day, custom promo codes, tournament bracket hosting, and player analytics.
+## Pricing, Commissions & Refunds
+- **Player online fee**: Base hourly/slot price minus valid promo discounts + transparent **5% platform service fee**.
+- **Online bookings & paid tournament entries**: Owners receive **95%**; Turfzo retains **5%**.
+- **Offline / walk-in cash bookings**: **₹0 commission (0% fee)** — owners keep 100% of walk-in revenue logged in the ledger.
+- **Listing & subscription**: **₹0** listing fee and **₹0** monthly SaaS fee for Founding Partners.
+- **Cancellation policy**: Full slot price refund (excluding non-refundable 5% service fee) 24+ hours before start, 50% refund between 6 and 24 hours before start, and no refund inside 6 hours. Eligible upcoming bookings support self-service rescheduling from My Bookings.
 
-## Public Routes
-- Home: https://turfzo.app/
-- Explore Turfs: https://turfzo.app/explore
-- How It Works: https://turfzo.app/how-it-works
-- Tournaments: https://turfzo.app/tournaments
-- Venue Owner Software & Onboarding: https://turfzo.app/owners
-- About: https://turfzo.app/about
-- Contact: https://turfzo.app/contact
-- Blog: https://turfzo.app/blog
-- Terms of Service: https://turfzo.app/terms
-- Privacy Policy: https://turfzo.app/privacy
-- Refund & Cancellation Policy: https://turfzo.app/refund-policy
+## Complete Player Workflow
+1. **Discover**: Search verified facilities across launch cities by sport (Football, Cricket, Badminton, Tennis, Multi-sport), amenities (floodlights, parking, washrooms), and city hubs.
+2. **Inspect Live Calendar**: View real-time hour-by-hour slots including overnight / 24h schedules, or join a **10-minute priority auto-waitlist** on occupied slots.
+3. **Lock & Pay**: Apply eligible promo codes during a **7-minute atomic checkout hold**, then pay via Cashfree (UPI, cards, net banking) or Cash at Venue (where enabled).
+4. **Arrive & Play**: Show the instant QR gate pass (`turfzo` booking code or `REG-XXXXXX` tournament pass) backed by automated 24-hour and 2-hour alerts.
 
-## Browse by Sport
-- Football Turfs: https://turfzo.app/sports/football
-- Cricket Grounds & Nets: https://turfzo.app/sports/cricket
-- Badminton Courts: https://turfzo.app/sports/badminton
-- Tennis Courts: https://turfzo.app/sports/tennis
-- Multipurpose Venues: https://turfzo.app/sports/multipurpose
+## Complete Owner Operating System (14 Web Console Views + Android App)
+- **Overview & Revenue Forecasts**: Live KPIs, historical earnings vs upcoming confirmed payout forecast, and bank payout tracking.
+- **Venues & Onboarding**: 4-step wizard (Facility Basics -> Amenities & Gallery -> Pricing & 24h/Overnight Schedule -> Verification & Terms).
+- **Unified Bookings & Walk-In Ledger**: Side-by-side online confirmed bookings and zero-commission offline cash bookings, QR check-in scanner/lookup, and refund/reschedule audit trail.
+- **Multi-Turf Bulk Block**: Reserve or block windows across multiple turfs simultaneously for league days, private events, or turf maintenance.
+- **9:16 Story Slot Posters**: One-click **1080×1920** PNG story poster export reflecting current free slots + deep link (`https://turfzo.app/explore?turfId=...`) ready for Instagram Stories & WhatsApp Status.
+- **Customer CRM Segmentation**: Automated classification across 6 engagement segments based on booking cadence and spend.
+- **Dynamic Pricing & Promo Engine**: Time-window and weekend surge/off-peak rules plus targeted discount codes.
+- **Single-Elimination Knockout Tournaments**: Individual or team formats, auto-generated brackets with byes, online Cashfree entry fee collection, registration approval controls, and live score updates.
 
-## Guides & Articles
-- https://turfzo.app/blog/turf-booking-chhatrapati-sambhajinagar-csn-aurangabad
-- https://turfzo.app/blog/how-to-book-turf-online
-- https://turfzo.app/blog/turf-booking-price-india
-- https://turfzo.app/blog/best-football-turfs-bangalore
-- https://turfzo.app/blog/turf-vs-ground
-- https://turfzo.app/blog/book-football-turf-instantly
-- https://turfzo.app/blog/organize-local-sports-tournaments
-- https://turfzo.app/blog/maximize-turf-roi-booking-management
-- https://turfzo.app/blog/future-of-amateur-sports-india
-- https://turfzo.app/blog/turf-vs-ground-injury-prevention
+## Primary Pages
+- https://turfzo.app/
+- https://turfzo.app/explore
+- https://turfzo.app/owners
+- https://turfzo.app/owners/register
+- https://turfzo.app/owners/onboarding
+- https://turfzo.app/owners/dashboard
+- https://turfzo.app/tournaments
+- https://turfzo.app/bookings
+- https://turfzo.app/how-it-works
+- https://turfzo.app/about
+- https://turfzo.app/contact
+- https://turfzo.app/blog

@@ -2,6 +2,7 @@ import { MetadataRoute } from "next";
 import { convexClient } from "@/lib/convex";
 import {
   CITY_PAGES_INDEXABLE,
+  CITY_SPORT_PAGES_INDEXABLE,
   INDEXABLE_CITY_SLUGS,
   INDEXABLE_SPORT_SLUGS,
   SITE_URL,
@@ -18,6 +19,8 @@ export const revalidate = 300;
 // or Google learns to ignore `lastmod`.
 const STATIC_PAGE_LASTMOD = new Date("2026-11-12T00:00:00Z");
 const LEGAL_PAGE_LASTMOD = new Date("2026-06-08T00:00:00Z");
+// Bumped when the city guides (lib/city-data.ts) were written.
+const CITY_PAGE_LASTMOD = new Date("2026-12-14T00:00:00Z");
 
 // Blog slugs and their publication/update dates. The first five resolve through
 // app/blog/[slug]/page.tsx; the static guides resolve through their own
@@ -72,19 +75,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.9,
   }));
 
-  // Per-city & per-sport indexing: only list cities (and city+sport pairs)
-  // that actually have 1+ real non-mock venue in Convex (or all combinations
-  // when CITY_PAGES_INDEXABLE is flipped).
+  // Per-city & per-sport indexing: city hubs are always listed now that they
+  // carry editorial guide content. City+sport listing pages are still gated
+  // on 1+ real non-mock venue in Convex, otherwise they are 45 doorway pages
+  // with zero inventory. See lib/seo.ts.
   const activeCities = CITY_PAGES_INDEXABLE
     ? [...INDEXABLE_CITY_SLUGS]
     : [...(await getLiveCitySlugs())];
-  const liveCitySports = CITY_PAGES_INDEXABLE
+  const liveCitySports = CITY_SPORT_PAGES_INDEXABLE
     ? null
     : await getLiveCitySportSlugs();
 
   const cityPages: MetadataRoute.Sitemap = activeCities.map((city) => ({
     url: `${SITE_URL}/cities/${city}`,
-    lastModified: STATIC_PAGE_LASTMOD,
+    lastModified: CITY_PAGE_LASTMOD,
     changeFrequency: "weekly",
     priority: 0.9,
   }));
