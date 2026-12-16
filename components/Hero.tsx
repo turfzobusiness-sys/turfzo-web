@@ -11,16 +11,24 @@ import {
   ShieldCheck,
   Clock,
   QrCode,
+  Compass,
+  Building2,
 } from "lucide-react";
+import {
+  GiSoccerBall,
+  GiCricketBat,
+  GiShuttlecock,
+  GiTennisRacket,
+} from "@/components/ui/sport-icons";
 import { cn } from "@/lib/utils";
 import { LAUNCH_CITIES } from "@/lib/launch-cities";
 
 const SPORTS = [
-  { id: "Football", name: "Football", desc: "5v5, 7v7, 11v11 pitches", icon: "⚽" },
-  { id: "Cricket", name: "Box Cricket", desc: "Box cricket, nets & turf pitch", icon: "🏏" },
-  { id: "Badminton", name: "Badminton", desc: "Indoor wooden & synthetic courts", icon: "🏸" },
-  { id: "Tennis", name: "Tennis", desc: "Clay & synthetic courts", icon: "🎾" },
-  { id: "All Sports", name: "All Sports", desc: "Browse all available sports", icon: "🎯" },
+  { id: "Football", name: "Football", desc: "5v5, 7v7, 11v11 pitches", Icon: GiSoccerBall },
+  { id: "Cricket", name: "Box Cricket", desc: "Box cricket, nets & turf pitch", Icon: GiCricketBat },
+  { id: "Badminton", name: "Badminton", desc: "Indoor wooden & synthetic courts", Icon: GiShuttlecock },
+  { id: "Tennis", name: "Tennis", desc: "Clay & synthetic courts", Icon: GiTennisRacket },
+  { id: "All Sports", name: "All Sports", desc: "Browse all available sports", Icon: Compass },
 ];
 
 const HERO_CITY_OPTIONS = [
@@ -104,7 +112,7 @@ export default function Hero({ liveVenueCount = 0 }: HeroProps) {
   return (
     <section
       id="home"
-      className="relative min-h-screen pt-28 pb-16 lg:pt-36 lg:pb-20 flex items-center justify-center overflow-hidden bg-bg"
+      className="relative min-h-[640px] lg:min-h-[700px] pt-14 pb-14 lg:pt-20 lg:pb-16 flex items-center justify-center overflow-hidden bg-bg"
     >
       {/* Background image + contrast gradients */}
       <div className="absolute inset-0 z-0 select-none pointer-events-none">
@@ -113,12 +121,12 @@ export default function Hero({ liveVenueCount = 0 }: HeroProps) {
           alt="Floodlit sports turf pitch in the evening"
           fill
           priority
+          unoptimized
           sizes="100vw"
-          className="object-cover object-[75%_50%] opacity-45 sm:opacity-55 dark:opacity-35"
+          className="object-cover object-[75%_50%] opacity-40 sm:opacity-50 dark:opacity-35"
         />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_85%_65%_at_50%_15%,rgba(22,163,74,0.07),transparent_75%)] dark:bg-[radial-gradient(ellipse_80%_60%_at_50%_10%,rgba(109,182,49,0.05),transparent_70%)] z-5" />
-        <div className="absolute inset-0 bg-gradient-to-t from-bg via-bg/40 to-bg/10 dark:from-bg dark:via-bg/60 dark:to-transparent z-10" />
-        <div className="absolute inset-0 bg-gradient-to-r from-bg/90 via-bg/40 to-transparent lg:w-3/4 z-10" />
+        <div className="absolute inset-0 bg-gradient-to-t from-bg via-bg/45 to-bg/20 dark:from-bg dark:via-bg/55 dark:to-bg/25 z-10" />
+        <div className="absolute inset-0 bg-gradient-to-r from-bg/92 via-bg/45 to-transparent lg:w-3/4 z-10" />
       </div>
 
       {/* Main Content Grid */}
@@ -157,9 +165,11 @@ export default function Hero({ liveVenueCount = 0 }: HeroProps) {
                   )}
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <span className="text-base shrink-0">
-                      {SPORTS.find((s) => s.id === selectedSport)?.icon || "⚽"}
-                    </span>
+                    {(() => {
+                      const ActiveIcon =
+                        SPORTS.find((s) => s.id === selectedSport)?.Icon ?? GiSoccerBall;
+                      return <ActiveIcon className="w-4 h-4 text-brand-text shrink-0" />;
+                    })()}
                     <div className="flex flex-col min-w-0">
                       <span className="text-[10px] font-bold uppercase tracking-wider text-text-muted">
                         Sport
@@ -179,6 +189,7 @@ export default function Hero({ liveVenueCount = 0 }: HeroProps) {
                     </div>
                     {SPORTS.map((sport) => {
                       const active = selectedSport === sport.id;
+                      const SportIcon = sport.Icon;
                       return (
                         <button
                           key={sport.id}
@@ -192,12 +203,12 @@ export default function Hero({ liveVenueCount = 0 }: HeroProps) {
                             active ? "bg-brand-lime/15 text-text-main" : "hover:bg-elevated text-text-main",
                           )}
                         >
-                          <span className="text-lg shrink-0 mt-0.5">{sport.icon}</span>
+                          <SportIcon className={cn("w-4 h-4 shrink-0 mt-0.5", active ? "text-brand-text" : "text-text-muted")} />
                           <div className="flex flex-col">
-                            <span className={cn("text-xs font-semibold", active && "text-brand-lime")}>{sport.name}</span>
+                            <span className={cn("text-xs font-semibold", active && "text-brand-text")}>{sport.name}</span>
                             <span className="text-[10px] text-text-muted">{sport.desc}</span>
                           </div>
-                          {active && <Check className="w-3.5 h-3.5 text-brand-lime ml-auto mt-1 shrink-0" />}
+                          {active && <Check className="w-3.5 h-3.5 text-brand-text ml-auto mt-1 shrink-0" />}
                         </button>
                       );
                     })}
@@ -339,23 +350,26 @@ export default function Hero({ liveVenueCount = 0 }: HeroProps) {
             <button
               type="button"
               onClick={() => router.push("/explore?sport=Football")}
-              className="px-3 py-1 rounded-full bg-surface/90 border border-border-default hover:border-brand-lime text-text-main font-medium shadow-2xs hover:text-brand-lime transition-all cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface/90 border border-border-default hover:border-brand-lime text-text-main font-medium shadow-2xs hover:text-brand-text transition-all cursor-pointer"
             >
-              ⚽ Football Turfs
+              <GiSoccerBall className="w-3.5 h-3.5 text-brand-text" />
+              Football Turfs
             </button>
             <button
               type="button"
               onClick={() => router.push("/explore?sport=Cricket")}
-              className="px-3 py-1 rounded-full bg-surface/90 border border-border-default hover:border-brand-lime text-text-main font-medium shadow-2xs hover:text-brand-lime transition-all cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface/90 border border-border-default hover:border-brand-lime text-text-main font-medium shadow-2xs hover:text-brand-text transition-all cursor-pointer"
             >
-              🏏 Box Cricket
+              <GiCricketBat className="w-3.5 h-3.5 text-brand-text" />
+              Box Cricket
             </button>
             <button
               type="button"
               onClick={() => router.push("/owners")}
-              className="px-3 py-1 rounded-full bg-surface/90 border border-border-default hover:border-brand-lime text-text-main font-medium shadow-2xs hover:text-brand-lime transition-all cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface/90 border border-border-default hover:border-brand-lime text-text-main font-medium shadow-2xs hover:text-brand-text transition-all cursor-pointer"
             >
-              🏟️ List Your Facility
+              <Building2 className="w-3.5 h-3.5 text-brand-text" />
+              List Your Facility
             </button>
           </div>
 
@@ -444,7 +458,7 @@ export default function Hero({ liveVenueCount = 0 }: HeroProps) {
             {storeNotice && (
               <p className="text-xs text-text-muted font-sans mt-1">
                 {storeNotice === "android"
-                  ? "The Android app is in pre-launch rollout — book directly on turfzo.app or join launch updates below."
+                  ? "The Android app is in pre-launch rollout — book directly on turfzo.app or reach out via Contact."
                   : "The iOS app follows our Android release — book directly on turfzo.app today."}
               </p>
             )}
@@ -452,14 +466,16 @@ export default function Hero({ liveVenueCount = 0 }: HeroProps) {
         </div>
 
         {/* Right Column: Mobile App Preview */}
-        <div className="flex lg:col-span-5 items-center justify-center relative w-full lg:h-auto mt-8 lg:mt-0">
+        <div className="flex lg:col-span-5 items-center justify-center relative w-full lg:h-auto mt-6 lg:mt-0">
           <div className="relative scale-95 sm:scale-100 origin-center w-full flex justify-center">
-            <div className="relative w-[300px] sm:w-[330px] aspect-[9/18] select-none">
+            <div className="relative w-[290px] sm:w-[320px] aspect-[9/18] select-none">
               <Image
                 src="/Screenshot_20260603-131114.turfzo-portrait.webp"
                 alt="Turfzo mobile app preview showing venue discovery and instant slot booking"
                 width={330}
                 height={660}
+                priority
+                unoptimized
                 className="w-full h-auto object-contain drop-shadow-2xl"
               />
             </div>

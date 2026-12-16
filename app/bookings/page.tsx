@@ -19,6 +19,8 @@ import { Header } from "@/components/ui/header-2";
 import Footer from "@/components/Footer";
 import { useAuth } from "@/lib/auth-context";
 import { convexClient } from "@/lib/convex";
+import { ResilientImage } from "@/components/ui/resilient-image";
+import { getFallbackTurfImage, getLocalTurfImage } from "@/lib/turf-images";
 import { toast } from "sonner";
 import type { Booking, Turf } from "@/lib/types";
 
@@ -81,6 +83,26 @@ export default function BookingsPage() {
         if (code === "CONVEX_UNAUTHORIZED") {
           const retryToken = await getFreshToken().catch(() => undefined);
           return await convexClient.query<T>(path, args, retryToken);
+        }
+        throw err;
+      }
+    },
+    [getFreshToken],
+  );
+
+  const mutateWithAuthRetry = useCallback(
+    async <T,>(
+      path: string,
+      args: Record<string, unknown>,
+    ): Promise<T> => {
+      const token = await getFreshToken().catch(() => undefined);
+      try {
+        return await convexClient.mutation<T>(path, args, token);
+      } catch (err) {
+        const code = (err as { code?: string })?.code;
+        if (code === "CONVEX_UNAUTHORIZED") {
+          const retryToken = await getFreshToken().catch(() => undefined);
+          return await convexClient.mutation<T>(path, args, retryToken);
         }
         throw err;
       }
@@ -252,7 +274,7 @@ export default function BookingsPage() {
     // numbers. A failed lookup never blocks cancellation.
     let preview = null;
     try {
-      preview = await convexClient.query<{
+      preview = await queryWithAuthRetry<{
         refundAmount: number;
         refundPolicy: string;
         chargedOnline: boolean;
@@ -263,7 +285,7 @@ export default function BookingsPage() {
     }
     if (!confirm(refundMessage(preview, booking))) return;
     try {
-      await convexClient.mutation<Booking>("bookings:cancel", {
+      await mutateWithAuthRetry<Booking>("bookings:cancel", {
         bookingId: booking._id,
         reason: "Cancelled by user",
       });
@@ -328,29 +350,39 @@ export default function BookingsPage() {
   };
 
   const handleReschedule = async (booking: Booking) => {
-    if (!newDate || !newStartHour) {
+    if (!newDate || newStartHour === "") {
       toast.error("Pick a new date and start hour.");
       return;
     }
     const startHour = parseInt(newStartHour, 10);
     const duration = parseInt(newDuration, 10) || 1;
-    if (startHour < 0 || startHour > 23 || duration < 1 || duration > 4) {
+    if (
+      Number.isNaN(startHour) ||
+      startHour < 0 ||
+      startHour > 23 ||
+      duration < 1 ||
+      duration > 4
+    ) {
       toast.error("Enter a valid hour (0-23) and duration (1-4 hours).");
       return;
     }
-    const start = new Date(`${newDate}T${String(startHour).padStart(2, "0")}:00:00Z`);
-    const end = new Date(start.getTime() + duration * 3_600_000);
+    const [year, month, day] = newDate.split("-").map(Number);
+    if (!year || !month || !day) {
+      toast.error("Pick a valid date.");
+      return;
+    }
+    const turf = turfs[booking.turf_id];
+    const offsetMinutes = turf?.timezone_offset_minutes ?? 330;
+    const startMs =
+      Date.UTC(year, month - 1, day, startHour, 0, 0) -
+      offsetMinutes * 60_000;
+    const endMs = startMs + duration * 3_600_000;
     try {
-      const token = await getFreshToken().catch(() => undefined);
-      await convexClient.mutation(
-        "bookings:reschedule",
-        {
-          bookingId: booking._id,
-          start_time: start.toISOString(),
-          end_time: end.toISOString(),
-        },
-        token,
-      );
+      await mutateWithAuthRetry("bookings:reschedule", {
+        bookingId: booking._id,
+        start_time: new Date(startMs).toISOString(),
+        end_time: new Date(endMs).toISOString(),
+      });
       toast.success("Booking rescheduled!");
       setRescheduling(null);
       await loadBookings();
@@ -376,6 +408,31 @@ export default function BookingsPage() {
     );
   }
 
+  if (status === "error") {
+    return (
+      <div className="flex flex-col min-h-screen bg-bg text-text-main">
+        <Header />
+        <main className="flex-grow flex items-center justify-center p-6 pt-24">
+          <div className="max-w-md w-full bg-surface border border-border-default rounded-md p-8 text-center space-y-4">
+            <h1 className="font-sans text-xl font-bold text-text-main">
+              Could not verify your session
+            </h1>
+            <p className="font-sans text-sm text-text-muted">
+              We had trouble restoring your session. Please sign in again to view your bookings.
+            </p>
+            <Link
+              href="/auth/login?redirect=/bookings"
+              className="inline-flex items-center justify-center rounded-md bg-brand-lime px-5 py-2.5 text-sm font-bold text-white dark:text-black hover:bg-brand-lime-hover"
+            >
+              Sign in again
+            </Link>
+          </div>
+        </main>
+        <Footer />
+      </div>
+    );
+  }
+
   return (
     <div className="flex flex-col min-h-screen bg-bg text-text-main">
       <Header />
@@ -384,11 +441,11 @@ export default function BookingsPage() {
         <div className="max-w-5xl mx-auto px-6 md:px-8 w-full">
           <div className="mb-10 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
             <div>
-              <span className="text-xs font-sans font-extrabold tracking-widest text-brand-lime uppercase">
+              <span className="text-xs font-sans font-extrabold tracking-widest text-brand-text uppercase">
                 MY BOOKINGS
               </span>
               <h1 className="font-sans text-4xl sm:text-5xl font-extrabold text-text-main mt-2">
-                Your <span className="text-brand-lime">Bookings</span>
+                Your <span className="text-brand-text">Bookings</span>
               </h1>
               <p className="mt-2 text-text-muted text-sm font-sans">
                 Manage upcoming slots and view past bookings.
@@ -409,7 +466,7 @@ export default function BookingsPage() {
                 onClick={() => handleFilterChange(f)}
                 className={`px-4 py-2 rounded-md text-xs font-sans font-semibold capitalize transition-colors ${
                   filter === f
-                    ? "bg-brand-lime text-black"
+                    ? "bg-brand-lime text-white dark:text-black"
                     : "text-text-muted hover:text-text-main"
                 }`}
               >
@@ -419,20 +476,28 @@ export default function BookingsPage() {
           </div>
 
           {error && (
-            <div className="mb-6 bg-error/10 border border-error/20 rounded-md p-4 flex items-center gap-3">
-              <AlertCircle className="w-5 h-5 text-error shrink-0" />
-              <p className="text-sm text-error font-sans">{error}</p>
+            <div className="mb-6 bg-error/10 border border-error/20 rounded-md p-4 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <AlertCircle className="w-5 h-5 text-error shrink-0" />
+                <p className="text-sm text-error font-sans">{error}</p>
+              </div>
+              <button
+                onClick={() => void loadBookings()}
+                className="shrink-0 text-xs font-semibold text-text-main bg-surface border border-border-default px-3 py-1.5 rounded-md hover:bg-elevated"
+              >
+                Retry
+              </button>
             </div>
           )}
 
           {loading ? (
             <div className="bg-surface border border-border-default rounded-md p-16 text-center flex flex-col items-center gap-4">
-              <Loader2 className="w-10 h-10 text-brand-lime animate-spin" />
+              <Loader2 className="w-10 h-10 text-brand-text animate-spin" />
               <h3 className="font-sans font-bold text-lg text-text-main">
                 Loading Bookings
               </h3>
             </div>
-          ) : filter === "waitlist" ? (
+          ) : error ? null : filter === "waitlist" ? (
             waitlist.length === 0 ? (
               <div className="bg-surface border border-border-default rounded-md p-16 text-center flex flex-col items-center gap-3">
                 <Clock className="w-12 h-12 text-text-muted opacity-50" />
@@ -553,12 +618,14 @@ export default function BookingsPage() {
                     className="bg-surface border border-border-default hover:border-brand-lime/10 rounded-md p-5 flex flex-col md:flex-row gap-5"
                   >
                     <div className="w-full md:w-40 h-28 bg-elevated rounded-sm overflow-hidden flex-shrink-0 relative">
-                      {turf?.image_url ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          src={turf.image_url}
+                      {turf ? (
+                        <ResilientImage
+                          src={getLocalTurfImage(turf)}
+                          fallbackSrc={getFallbackTurfImage(turf)}
                           alt={turf.name}
-                          className="w-full h-full object-cover"
+                          fill
+                          sizes="160px"
+                          className="object-cover"
                         />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center text-text-muted text-xs">
@@ -577,7 +644,7 @@ export default function BookingsPage() {
                               (booking.status === "confirmed" ||
                                 booking.status === "pending") &&
                               isUpcoming
-                                ? "bg-brand-lime/10 text-brand-lime border-brand-lime/30"
+                                ? "bg-brand-lime/10 text-brand-text border-brand-lime/30"
                                 : booking.status === "cancelled"
                                   ? "bg-error/10 text-error border-error/20"
                                   : "bg-white/5 text-text-muted border-border-default"
@@ -597,13 +664,13 @@ export default function BookingsPage() {
                         </div>
                         {turf && (
                           <p className="text-xs text-text-muted font-sans flex items-center gap-1 mt-1">
-                            <MapPin className="w-3 h-3 text-brand-lime" />{" "}
+                            <MapPin className="w-3 h-3 text-brand-text" />{" "}
                             {turf.city ?? turf.address ?? "—"}
                           </p>
                         )}
                         <div className="flex flex-wrap items-center gap-4 mt-3 text-[11px] text-text-muted font-sans">
                           <span className="flex items-center gap-1.5">
-                            <Calendar className="w-3.5 h-3.5 text-brand-lime" />
+                            <Calendar className="w-3.5 h-3.5 text-brand-text" />
                             {new Date(booking.start_time).toLocaleDateString(
                               "en-IN",
                               {
@@ -614,7 +681,7 @@ export default function BookingsPage() {
                             )}
                           </span>
                           <span className="flex items-center gap-1.5">
-                            <Clock className="w-3.5 h-3.5 text-brand-lime" />
+                            <Clock className="w-3.5 h-3.5 text-brand-text" />
                             {new Date(booking.start_time).toLocaleTimeString(
                               "en-IN",
                               {
@@ -624,7 +691,7 @@ export default function BookingsPage() {
                               },
                             )}
                           </span>
-                          <span className="font-bold text-brand-lime">
+                          <span className="font-bold text-brand-text">
                             ₹{booking.total_price.toLocaleString("en-IN")}
                           </span>
                           <span className="text-text-muted font-mono">
@@ -675,12 +742,15 @@ export default function BookingsPage() {
                             )}
                             <button
                               onClick={() => {
-                                setRescheduling(booking._id);
-                                setNewDate(
-                                  new Date(booking.start_time)
-                                    .toISOString()
-                                    .slice(0, 10),
+                                const offsetMinutes =
+                                  turf?.timezone_offset_minutes ?? 330;
+                                const localStart = new Date(
+                                  new Date(booking.start_time).getTime() +
+                                    offsetMinutes * 60_000,
                                 );
+                                setRescheduling(booking._id);
+                                setNewDate(localStart.toISOString().slice(0, 10));
+                                setNewStartHour(String(localStart.getUTCHours()));
                               }}
                               className="bg-elevated hover:bg-brand-lime/10 border border-border-subtle hover:border-brand-lime/30 text-text-main font-sans text-xs py-2 px-4 rounded-md transition-colors"
                             >
@@ -732,7 +802,7 @@ export default function BookingsPage() {
             <div className="grid grid-cols-2 gap-3 mb-4">
               <div>
                 <label className="block text-xs font-semibold text-text-muted mb-1">
-                  Start hour (0-23 UTC)
+                  Start hour (0-23, venue local time)
                 </label>
                 <input
                   type="number"

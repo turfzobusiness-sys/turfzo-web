@@ -1,7 +1,7 @@
 import Link from "next/link";
-import Image from "next/image";
 import { Star, MapPin, ArrowRight, Building2 } from "lucide-react";
 import DiscoveryGrid from "@/components/marketing/discovery-grid";
+import { ResilientImage } from "@/components/ui/resilient-image";
 import { LAUNCH_CITIES } from "@/lib/launch-cities";
 
 export interface PopularTurfItem {
@@ -14,6 +14,7 @@ export interface PopularTurfItem {
   reviews: number | null;
   pricePerHour: number;
   image: string;
+  fallbackImage: string;
   sportFilter: string;
 }
 
@@ -26,12 +27,12 @@ export default function PopularTurfs({ venues }: PopularTurfsProps) {
     return (
       <section
         id="popular-turfs"
-        className="py-20 sm:py-24 bg-surface border-t border-border-default"
+        className="py-16 sm:py-20 bg-surface border-t border-border-default"
       >
-        <div className="max-w-7xl mx-auto px-6 md:px-8 space-y-12">
+        <div className="max-w-7xl mx-auto px-6 md:px-8 space-y-10">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div>
-              <span className="text-xs font-semibold tracking-wider uppercase text-brand-lime">
+              <span className="text-xs font-semibold tracking-wider uppercase text-brand-text">
                 Pre-Launch Rollout
               </span>
               <h2 className="font-sans text-3xl sm:text-4xl font-extrabold tracking-tight text-text-main mt-2">
@@ -54,7 +55,7 @@ export default function PopularTurfs({ venues }: PopularTurfsProps) {
 
           <div className="pt-4 border-t border-border-default flex flex-wrap items-center gap-2.5">
             <span className="text-xs font-mono uppercase tracking-wider text-text-muted mr-1">
-              9 Launch Cities:
+              {LAUNCH_CITIES.length} Launch Cities:
             </span>
             {LAUNCH_CITIES.map((city) => (
               <Link
@@ -63,7 +64,7 @@ export default function PopularTurfs({ venues }: PopularTurfsProps) {
                 rel="nofollow"
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-bg border border-border-default hover:border-brand-lime text-xs font-medium text-text-main transition-colors"
               >
-                <MapPin className="w-3 h-3 text-brand-lime" />
+                <MapPin className="w-3 h-3 text-brand-text" />
                 {city.label}
               </Link>
             ))}
@@ -74,11 +75,11 @@ export default function PopularTurfs({ venues }: PopularTurfsProps) {
   }
 
   return (
-    <section id="popular-turfs" className="py-20 sm:py-28 bg-surface border-t border-border-default">
+    <section id="popular-turfs" className="py-16 sm:py-20 bg-surface border-t border-border-default">
       <div className="max-w-7xl mx-auto px-6 md:px-8">
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
+        <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
           <div>
-            <span className="text-xs font-semibold tracking-wider uppercase text-brand-lime">
+            <span className="text-xs font-semibold tracking-wider uppercase text-brand-text">
               Live Marketplace
             </span>
             <h2 className="font-sans text-3xl sm:text-4xl font-extrabold tracking-tight text-text-main mt-2">
@@ -90,7 +91,7 @@ export default function PopularTurfs({ venues }: PopularTurfsProps) {
           </div>
           <Link
             href="/explore"
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-text-main hover:text-brand-lime transition-colors group"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-text-main hover:text-brand-text transition-colors group"
           >
             Browse all venues
             <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
@@ -108,16 +109,17 @@ export default function PopularTurfs({ venues }: PopularTurfsProps) {
                 <Link
                   href={bookHref}
                   rel="nofollow"
-                  className="relative w-full aspect-[4/3] overflow-hidden bg-surface block"
+                  className="relative w-full aspect-[4/3] overflow-hidden bg-elevated block"
                 >
-                  <Image
+                  <ResilientImage
                     src={venue.image}
+                    fallbackSrc={venue.fallbackImage}
                     alt={`${venue.name}${venue.city ? ` in ${venue.city}` : ""}`}
                     fill
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
                     className="object-cover object-center group-hover:scale-[1.02] transition-transform duration-300"
                   />
-                  <span className="absolute top-3 left-3 bg-black/70 text-white text-[11px] font-medium px-2.5 py-1 rounded-md">
+                  <span className="absolute top-3 left-3 bg-black/75 text-white text-[11px] font-medium px-2.5 py-1 rounded-md">
                     {venue.sport}
                   </span>
                 </Link>
@@ -126,7 +128,7 @@ export default function PopularTurfs({ venues }: PopularTurfsProps) {
                   <div>
                     <div className="flex items-center justify-between gap-2 mb-1">
                       <span className="inline-flex items-center gap-1 text-xs text-text-muted min-w-0">
-                        <MapPin className="w-3.5 h-3.5 text-brand-lime shrink-0" />
+                        <MapPin className="w-3.5 h-3.5 text-brand-text shrink-0" />
                         <span className="truncate">{venue.city}</span>
                       </span>
                       {venue.rating != null && venue.rating > 0 && (
@@ -143,7 +145,7 @@ export default function PopularTurfs({ venues }: PopularTurfsProps) {
                     </div>
 
                     <Link href={bookHref} rel="nofollow">
-                      <h3 className="font-sans text-base font-bold text-text-main group-hover:text-brand-lime transition-colors line-clamp-1">
+                      <h3 className="font-sans text-base font-bold text-text-main group-hover:text-brand-text transition-colors line-clamp-1">
                         {venue.name}
                       </h3>
                     </Link>
@@ -152,7 +154,7 @@ export default function PopularTurfs({ venues }: PopularTurfsProps) {
                   <div className="mt-4 pt-3 border-t border-border-default flex items-center justify-between gap-2">
                     <Link
                       href={`/venues/${venue.id}`}
-                      className="text-xs font-semibold text-brand-lime hover:underline"
+                      className="text-xs font-semibold text-brand-text hover:underline"
                     >
                       Venue details
                     </Link>

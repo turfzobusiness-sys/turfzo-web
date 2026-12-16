@@ -27,13 +27,14 @@ export default function DiscoveryGrid() {
               src={sport.image}
               alt={`${sport.name} turf`}
               fill
+              unoptimized
               sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
               className="object-cover object-center group-hover:scale-105 transition-transform duration-300"
             />
           </div>
           <div className="p-4 flex items-center justify-between">
             <span className="font-sans text-base font-bold text-text-main">{sport.name}</span>
-            <span className="inline-flex items-center gap-1 text-sm font-semibold text-brand-lime">
+            <span className="inline-flex items-center gap-1 text-sm font-semibold text-brand-text">
               Browse
               <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
             </span>

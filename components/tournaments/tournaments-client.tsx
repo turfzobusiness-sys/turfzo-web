@@ -42,7 +42,8 @@ import { convexClient } from "@/lib/convex";
 import { useAuth } from "@/lib/auth-context";
 import { isViewOnlyMode } from "@/lib/env";
 import { openCashfreeCheckout } from "@/lib/cashfree";
-import { getLocalTournamentImage } from "@/lib/turf-images";
+import { ResilientImage } from "@/components/ui/resilient-image";
+import { getFallbackTournamentImage, getLocalTournamentImage } from "@/lib/turf-images";
 import { toast } from "sonner";
 
 export interface Tournament {
@@ -1332,8 +1333,9 @@ export default function TournamentsClient({
 
                         {/* Image banner */}
                         <div className="relative w-full h-48 bg-elevated overflow-hidden shrink-0">
-                          <Image
+                          <ResilientImage
                             src={getLocalTournamentImage(t)}
+                            fallbackSrc={getFallbackTournamentImage()}
                             alt={t.title}
                             fill
                             className="object-cover group-hover:scale-[1.03] transition-transform duration-500 ease-out"
@@ -1612,8 +1614,9 @@ export default function TournamentsClient({
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3 rounded-xl overflow-hidden bg-elevated relative h-[300px] md:h-[420px]">
                 {/* Left Large Photo */}
                 <div className="md:col-span-2 relative h-full w-full overflow-hidden group">
-                  <Image
+                  <ResilientImage
                     src={getLocalTournamentImage(selectedTournament)}
+                    fallbackSrc={getFallbackTournamentImage()}
                     alt={selectedTournament.title}
                     fill
                     sizes="(max-width: 768px) 100vw, 66vw"

@@ -64,18 +64,18 @@ export default function Features() {
   return (
     <section
       id="why-choose"
-      className="py-24 sm:py-32 bg-bg border-t border-border-default relative overflow-hidden"
+      className="py-16 sm:py-20 bg-surface border-t border-border-default relative overflow-hidden"
     >
       <div className="max-w-7xl mx-auto px-6 md:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.3fr] gap-14 lg:gap-20 items-start">
-          {/* LEFT COLUMN: Context, real app screen frame & platform safeguards */}
-          <div className="lg:sticky lg:top-28 space-y-8">
-            <div className="space-y-4">
-              <span className="text-xs font-semibold tracking-wider uppercase text-brand-lime">
+        <div className="grid grid-cols-1 lg:grid-cols-[0.92fr_1.18fr] gap-12 lg:gap-16 items-center">
+          {/* LEFT COLUMN: Context + Clean Device Frame (no nested outer card) */}
+          <div className="space-y-7">
+            <div className="space-y-3">
+              <span className="text-xs font-semibold tracking-wider uppercase text-brand-text">
                 Engineered for Players
               </span>
-              <h2 className="font-sans text-3xl sm:text-4xl font-extrabold tracking-tight text-text-main leading-[1.1]">
-                Built for seamless matchdays. <br />
+              <h2 className="font-sans text-3xl sm:text-4xl font-extrabold tracking-tight text-text-main leading-[1.12]">
+                Built for seamless matchdays.{" "}
                 <span className="text-text-muted">No hidden surprises.</span>
               </h2>
               <p className="max-w-md font-sans text-sm sm:text-base text-text-muted leading-relaxed">
@@ -83,51 +83,40 @@ export default function Features() {
               </p>
             </div>
 
-            {/* Real Mobile App Screen Preview */}
-            <div className="relative rounded-2xl border border-border-default bg-surface p-6 flex flex-col items-center justify-center overflow-hidden">
-              <div className="w-[210px] sm:w-[235px] aspect-[9/20] rounded-[2rem] bg-black p-1.5 border border-white/15 shadow-2xl overflow-hidden relative">
-                {FEATURES.map((feat, idx) => (
-                  <div
-                    key={feat.num}
-                    className={cn(
-                      "absolute inset-1.5 rounded-[1.6rem] overflow-hidden transition-all duration-300",
-                      selectedIdx === idx
-                        ? "opacity-100 scale-100 z-10"
-                        : "opacity-0 scale-[0.98] z-0 pointer-events-none",
-                    )}
-                  >
-                    <Image
-                      src={feat.screen}
-                      alt={feat.screenAlt}
-                      fill
-                      sizes="240px"
-                      className="object-cover object-top"
-                    />
-                  </div>
-                ))}
+            {/* Clean Phone Preview */}
+            <div className="relative flex flex-col items-center lg:items-start pt-1">
+              <div className="relative flex items-center justify-center">
+                <div className="relative w-[220px] sm:w-[240px] aspect-[9/20] rounded-[2rem] bg-[#0B0F0C] p-1.5 ring-1 ring-black/15 dark:ring-white/20 shadow-2xl overflow-hidden">
+                  {FEATURES.map((feat, idx) => (
+                    <div
+                      key={feat.num}
+                      className={cn(
+                        "absolute inset-1.5 rounded-[1.6rem] overflow-hidden transition-all duration-300",
+                        selectedIdx === idx
+                          ? "opacity-100 scale-100 z-10"
+                          : "opacity-0 scale-[0.98] z-0 pointer-events-none",
+                      )}
+                    >
+                      <Image
+                        src={feat.screen}
+                        alt={feat.screenAlt}
+                        fill
+                        unoptimized
+                        sizes="240px"
+                        className="object-cover object-top"
+                      />
+                    </div>
+                  ))}
+                </div>
               </div>
-              <p className="mt-4 text-xs font-mono text-text-muted text-center">
+              <p className="mt-3 text-xs font-mono text-text-muted text-center lg:text-left">
                 {activeFeature.num} · {activeFeature.title}
               </p>
             </div>
-
-            {/* Verified Platform Rules */}
-            <div className="grid grid-cols-2 gap-x-8 gap-y-5 pt-6 border-t border-border-default">
-              {SAFEGUARDS.map((item) => (
-                <div key={item.label} className="space-y-1">
-                  <div className="font-sans text-2xl sm:text-3xl font-bold text-text-main tabular-nums">
-                    {item.value}
-                  </div>
-                  <div className="font-sans text-[11px] text-text-muted font-medium tracking-wide uppercase">
-                    {item.label}
-                  </div>
-                </div>
-              ))}
-            </div>
           </div>
 
-          {/* RIGHT COLUMN: Selectable Feature Cards */}
-          <div className="flex flex-col gap-5">
+          {/* RIGHT COLUMN: Selectable Feature Cards + Safeguard Strip */}
+          <div className="flex flex-col gap-4">
             {FEATURES.map((feature, idx) => {
               const isSelected = selectedIdx === idx;
               const Icon = feature.icon;
@@ -139,41 +128,41 @@ export default function Features() {
                   onMouseEnter={() => setSelectedIdx(idx)}
                   onClick={() => setSelectedIdx(idx)}
                   className={cn(
-                    "w-full text-left relative p-5 sm:p-6 rounded-xl cursor-pointer transition-all duration-200 ease-out border",
+                    "w-full text-left relative p-4 sm:p-5 rounded-xl cursor-pointer transition-all duration-200 ease-out border",
                     isSelected
                       ? "bg-elevated border-brand-lime/60 shadow-sm"
-                      : "bg-surface border-border-default hover:border-border-strong hover:bg-elevated/60",
+                      : "bg-bg border-border-default hover:border-border-strong hover:bg-elevated/60",
                   )}
                 >
-                  <div className="flex gap-4 sm:gap-5 items-start">
+                  <div className="flex gap-4 items-start">
                     <div
                       className={cn(
-                        "mt-1 shrink-0 transition-colors duration-200",
-                        isSelected ? "text-brand-lime" : "text-text-secondary",
+                        "mt-0.5 shrink-0 transition-colors duration-200",
+                        isSelected ? "text-brand-text" : "text-text-secondary",
                       )}
                     >
                       <Icon className="w-5 h-5 stroke-[2]" />
                     </div>
 
-                    <div className="flex-grow space-y-1.5">
-                      <div className="flex flex-wrap items-center justify-between gap-2.5">
-                        <h3 className="font-sans text-base sm:text-lg font-semibold text-text-main tracking-tight">
+                    <div className="flex-grow space-y-1">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <h3 className="font-sans text-base font-semibold text-text-main tracking-tight">
                           {feature.title}
                         </h3>
-                        <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-bg text-text-secondary font-semibold border border-border-default">
+                        <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-surface text-text-secondary font-semibold border border-border-default">
                           {feature.tag}
                         </span>
                       </div>
 
-                      <p className="font-sans text-xs sm:text-sm text-text-muted leading-relaxed max-w-xl">
+                      <p className="font-sans text-xs sm:text-sm text-text-muted leading-relaxed">
                         {feature.desc}
                       </p>
                     </div>
 
                     <div
                       className={cn(
-                        "self-start pt-1.5 transition-opacity duration-200",
-                        isSelected ? "opacity-100 text-brand-lime" : "opacity-0",
+                        "self-start pt-1 transition-opacity duration-200",
+                        isSelected ? "opacity-100 text-brand-text" : "opacity-0",
                       )}
                     >
                       <ArrowUpRight className="w-4 h-4 stroke-[2]" />
@@ -182,6 +171,19 @@ export default function Features() {
                 </button>
               );
             })}
+
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-5 mt-1 border-t border-border-default">
+              {SAFEGUARDS.map((item) => (
+                <div key={item.label} className="space-y-0.5">
+                  <div className="font-sans text-xl sm:text-2xl font-bold text-text-main tabular-nums">
+                    {item.value}
+                  </div>
+                  <div className="font-sans text-[11px] text-text-muted font-medium tracking-wide uppercase">
+                    {item.label}
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </div>
