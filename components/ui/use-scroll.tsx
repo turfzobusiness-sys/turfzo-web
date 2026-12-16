@@ -11,9 +11,12 @@ export function useScroll(threshold: number) {
   }, [threshold]);
 
   React.useEffect(() => {
-    onScroll();
+    const raf = window.requestAnimationFrame(onScroll);
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    return () => {
+      window.cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+    };
   }, [onScroll]);
 
   return scrolled;

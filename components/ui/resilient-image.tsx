@@ -1,7 +1,7 @@
 "use client";
 
 import Image, { type ImageProps } from "next/image";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 interface ResilientImageProps extends Omit<ImageProps, "src" | "onError"> {
   src: string;
@@ -20,11 +20,8 @@ export function ResilientImage({
   alt,
   ...props
 }: ResilientImageProps) {
-  const [activeSrc, setActiveSrc] = useState(src || fallbackSrc);
-
-  useEffect(() => {
-    setActiveSrc(src || fallbackSrc);
-  }, [src, fallbackSrc]);
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const activeSrc = !src || failedSrc === src ? fallbackSrc : src;
 
   const isLocal = activeSrc.startsWith("/");
 
@@ -36,7 +33,7 @@ export function ResilientImage({
       unoptimized={unoptimized ?? isLocal}
       onError={() => {
         if (activeSrc !== fallbackSrc) {
-          setActiveSrc(fallbackSrc);
+          setFailedSrc(src);
         }
       }}
     />
