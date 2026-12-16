@@ -28,17 +28,17 @@ import HomeSeoContent, { HOME_FAQ_ITEMS } from "@/components/HomeSeoContent";
 import Footer from "@/components/Footer";
 import { FAQPageSchema } from "@/lib/schema";
 import { convexClient } from "@/lib/convex";
-import { getLocalTurfImage } from "@/lib/turf-images";
+import { getFallbackTurfImage, getLocalTurfImage } from "@/lib/turf-images";
 import { isTestVenue } from "@/lib/venue-utils";
 import type { Turf } from "@/lib/types";
 
-const SUPPORTED_SPORTS = [
-  "Football",
-  "Cricket",
-  "Badminton",
-  "Tennis",
-  "Multipurpose",
-];
+const SUPPORTED_SPORTS = new Set([
+  "football",
+  "cricket",
+  "badminton",
+  "tennis",
+  "multipurpose",
+]);
 
 async function loadHomeMarketData(): Promise<{
   venues: PopularTurfItem[];
@@ -48,42 +48,54 @@ async function loadHomeMarketData(): Promise<{
   let turfs: Turf[] = [];
   let openTournamentCount = 0;
 
-  try {
-    turfs = (await convexClient.query<Turf[]>("turfs:getAvailable", {})) ?? [];
-  } catch (err) {
-    console.error("Home: failed to load venues:", err);
+  const [turfsResult, tournamentsResult] = await Promise.allSettled([
+    convexClient.query<Turf[]>("turfs:getAvailable", {}),
+    convexClient.query<unknown[]>("tournaments:getOpen", {}),
+  ]);
+
+  if (turfsResult.status === "fulfilled") {
+    turfs = turfsResult.value ?? [];
+  } else {
+    console.error("Home: failed to load venues:", turfsResult.reason);
   }
 
-  try {
-    const tournaments =
-      (await convexClient.query<unknown[]>("tournaments:getOpen", {})) ?? [];
-    openTournamentCount = Array.isArray(tournaments) ? tournaments.length : 0;
-  } catch {
-    openTournamentCount = 0;
+  if (tournamentsResult.status === "fulfilled" && Array.isArray(tournamentsResult.value)) {
+    openTournamentCount = tournamentsResult.value.length;
   }
 
   const supported = turfs.filter(
     (t) =>
-      !isTestVenue(t) && SUPPORTED_SPORTS.includes(t.sport_type ?? ""),
+      !isTestVenue(t) &&
+      SUPPORTED_SPORTS.has((t.sport_type ?? "").trim().toLowerCase()),
   );
+
+  const formatSportLabel = (raw?: string): string => {
+    const trimmed = (raw ?? "").trim();
+    if (!trimmed) return "Multipurpose";
+    return trimmed.charAt(0).toUpperCase() + trimmed.slice(1).toLowerCase();
+  };
 
   const venues = [...supported]
     .sort((a, b) => (b.review_count ?? 0) - (a.review_count ?? 0))
     .slice(0, 4)
-    .map((t) => ({
-      id: t._id,
-      name: t.name,
-      sport: t.sport_type ?? "Multipurpose",
-      city: t.city ?? "",
-      rating: typeof t.rating === "number" && t.rating > 0 ? t.rating : null,
-      reviews:
-        typeof t.review_count === "number" && t.review_count > 0
-          ? t.review_count
-          : null,
-      pricePerHour: t.price_per_hour,
-      image: getLocalTurfImage(t),
-      sportFilter: t.sport_type ?? "Multipurpose",
-    }));
+    .map((t) => {
+      const sportLabel = formatSportLabel(t.sport_type);
+      return {
+        id: t._id,
+        name: t.name,
+        sport: sportLabel,
+        city: t.city ?? "",
+        rating: typeof t.rating === "number" && t.rating > 0 ? t.rating : null,
+        reviews:
+          typeof t.review_count === "number" && t.review_count > 0
+            ? t.review_count
+            : null,
+        pricePerHour: t.price_per_hour,
+        image: getLocalTurfImage(t),
+        fallbackImage: getFallbackTurfImage(t),
+        sportFilter: sportLabel,
+      };
+    });
 
   return {
     venues,

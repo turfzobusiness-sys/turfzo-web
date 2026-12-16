@@ -12,14 +12,14 @@ export default function TournamentsSpotlight({
   return (
     <section
       id="tournaments-spotlight"
-      className="py-20 sm:py-28 bg-bg border-t border-border-default"
+      className="py-16 sm:py-20 bg-bg border-t border-border-default"
     >
       <div className="max-w-7xl mx-auto px-6 md:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
           {/* Left: Narrative + Built-in Capabilities */}
           <div className="lg:col-span-6 space-y-6">
             <div className="space-y-3">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface border border-border-default text-xs font-mono uppercase tracking-wider text-brand-lime">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface border border-border-default text-xs font-mono uppercase tracking-wider text-brand-text">
                 <Trophy className="w-3.5 h-3.5" />
                 <span>
                   {openTournamentCount > 0
@@ -62,7 +62,7 @@ export default function TournamentsSpotlight({
                   key={item.title}
                   className="rounded-xl border border-border-default bg-surface p-4"
                 >
-                  <item.icon className="w-4 h-4 text-brand-lime mb-2" />
+                  <item.icon className="w-4 h-4 text-brand-text mb-2" />
                   <h3 className="font-sans text-sm font-bold text-text-main">
                     {item.title}
                   </h3>
@@ -90,32 +90,24 @@ export default function TournamentsSpotlight({
             </div>
           </div>
 
-          {/* Right: Scene Photo + Framed App Mockup Overlay */}
+          {/* Right: Clean Match Photography without empty-state phone overlay */}
           <div className="lg:col-span-6 relative">
             <div className="relative rounded-2xl overflow-hidden border border-border-default bg-surface aspect-[4/3] shadow-lg">
               <Image
                 src="/images/marketing/tournaments/tournament-hero.webp"
                 alt="Evening floodlit amateur tournament pitch on Turfzo"
                 fill
+                unoptimized
                 sizes="(max-width: 1024px) 100vw, 50vw"
                 className="object-cover"
               />
-              <div className="absolute inset-0 bg-gradient-to-tr from-black/75 via-black/30 to-transparent" />
-              <div className="hidden sm:block absolute bottom-4 right-4 w-[165px] aspect-[600/1220] drop-shadow-2xl">
-                <Image
-                  src="/images/app-screens/mockups/mockup_owner_tournaments.webp"
-                  alt="Turfzo tournament management and fixture brackets screen"
-                  width={600}
-                  height={1220}
-                  className="w-full h-auto rounded-[1.4rem]"
-                />
-              </div>
-              <div className="absolute bottom-5 left-5 max-w-[260px]">
-                <span className="inline-block text-[10px] font-mono uppercase tracking-wider px-2.5 py-1 rounded bg-black/70 text-brand-lime border border-white/10 mb-2">
+              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent" />
+              <div className="absolute bottom-6 left-6 right-6 flex flex-col gap-2">
+                <span className="inline-block w-fit text-[10px] font-mono uppercase tracking-wider px-2.5 py-1 rounded bg-black/70 text-[#8ED45A] border border-white/15">
                   Player &amp; Owner Hosting
                 </span>
-                <p className="font-sans text-sm font-bold text-white leading-snug">
-                  Team &amp; solo entries synced live across web and mobile.
+                <p className="font-sans text-base sm:text-lg font-bold text-white leading-snug max-w-md">
+                  Solo &amp; squad entries, live brackets, and QR passes synced across web and mobile.
                 </p>
               </div>
             </div>

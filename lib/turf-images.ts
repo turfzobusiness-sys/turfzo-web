@@ -7,32 +7,36 @@ export interface TurfImageInput {
 }
 
 /**
- * Remote image hosts the app is allowed to load.
+ * First-party remote image hosts the app is allowed to load.
  *
  * MUST stay in sync with `images.remotePatterns` and the CSP `img-src` list
- * in next.config.ts. The backend (validators.assertSafeHttpUrl) accepts any
- * http(s) image URL, so an owner-typed host outside this list cannot be
- * fetched — the optimizer rejects it and the CSP blocks it. Rather than
- * opening both up to arbitrary third-party hosts (which would let any owner
- * point the site at a tracking pixel, and would turn the Next image
- * optimizer into an open proxy), the client degrades to a local placeholder.
- * Adding a host here AND in next.config.ts is the two-line change to support a
- * new CDN.
+ * in next.config.ts. Third-party stock CDNs (Unsplash/Pexels) are excluded
+ * here so stale external seed URLs never 404 at runtime; verified seed photos
+ * are stored locally under `public/images/venues/`.
  */
 const ALLOWED_REMOTE_IMAGE_HOSTS = new Set([
-  // Convex storage (owner uploads resolve here) — PROD and DEV, both hosts.
+  // Convex storage (owner uploads resolve here) — PROD, STAGING, and DEV hosts.
   "dependable-donkey-330.eu-west-1.convex.cloud",
   "dependable-donkey-330.eu-west-1.convex.site",
+  "healthy-panther-67.eu-west-1.convex.cloud",
+  "healthy-panther-67.eu-west-1.convex.site",
   "woozy-husky-516.eu-west-1.convex.cloud",
   "woozy-husky-516.eu-west-1.convex.site",
-  // Marketing stock imagery used by the seed data.
-  "images.unsplash.com",
-  "images.pexels.com",
   // Google sign-in avatars (Firebase photoURL).
   "lh3.googleusercontent.com",
 ]);
 
-/** True when `url` is an absolute https URL on an allow-listed host. */
+/**
+ * Seed stock photo IDs downloaded and served from `public/images/venues/`
+ * so legacy Convex seed rows render crisp local WebPs instead of hotlinking.
+ */
+const LOCAL_SEED_PHOTO_MAP: Array<[string, string]> = [
+  ["photo-1574629810360-7efbbe195018", "/images/venues/football-green-valley.webp"],
+  ["photo-1551958219-acbc608c6377", "/images/venues/football-olympic.webp"],
+  ["photo-1531415074968-036ba1b575da", "/images/venues/cricket-lords.webp"],
+];
+
+/** True when `url` is an absolute https URL on an allow-listed first-party host. */
 export function isAllowedRemoteImage(url: string | undefined | null): boolean {
   if (!url) return false;
   let parsed: URL;
@@ -45,13 +49,8 @@ export function isAllowedRemoteImage(url: string | undefined | null): boolean {
   return ALLOWED_REMOTE_IMAGE_HOSTS.has(parsed.hostname.toLowerCase());
 }
 
-export function getLocalTurfImage(t: TurfImageInput): string {
-  // If it's a valid custom storage URL (not third-party stock CDN that can
-  // fail/404, and on a host the image pipeline actually serves) use it.
-  if (isAllowedRemoteImage(t.image_url)) {
-    return t.image_url as string;
-  }
-  // Deterministically map to verified, locally-stored WebP venue photography
+/** Deterministic local WebP fallback matched by sport and venue name. */
+export function getFallbackTurfImage(t: TurfImageInput): string {
   const sport = (t.sport_type || t.sport || "").toLowerCase();
   const name = (t.name || t.title || "").toLowerCase();
   if (sport.includes("cricket")) {
@@ -69,9 +68,27 @@ export function getLocalTurfImage(t: TurfImageInput): string {
   return "/images/venues/football-1.webp";
 }
 
-export function getLocalTournamentImage(t: TurfImageInput): string {
-  if (isAllowedRemoteImage(t.image_url)) {
-    return t.image_url as string;
+export function getLocalTurfImage(t: TurfImageInput): string {
+  const raw = (t.image_url ?? "").trim();
+  if (raw) {
+    for (const [seedId, localPath] of LOCAL_SEED_PHOTO_MAP) {
+      if (raw.includes(seedId)) return localPath;
+    }
+    if (isAllowedRemoteImage(raw)) {
+      return raw;
+    }
   }
+  return getFallbackTurfImage(t);
+}
+
+export function getFallbackTournamentImage(): string {
   return "/images/marketing/tournaments/tournament-hero.webp";
+}
+
+export function getLocalTournamentImage(t: TurfImageInput): string {
+  const raw = (t.image_url ?? "").trim();
+  if (raw && isAllowedRemoteImage(raw)) {
+    return raw;
+  }
+  return getFallbackTournamentImage();
 }

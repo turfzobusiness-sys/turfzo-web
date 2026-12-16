@@ -56,13 +56,13 @@ function HeaderThemeButton({
     >
       {isDark ? (
         <>
-          <Sun className="h-4 w-4 text-text-muted group-hover:text-brand-lime transition-colors duration-200" />
-          {showLabel && <span className="hidden sm:inline">Light</span>}
+          <Sun className="h-4 w-4 shrink-0 text-text-muted group-hover:text-brand-lime transition-colors duration-200" />
+          {showLabel && <span className="hidden sm:inline whitespace-nowrap">Light</span>}
         </>
       ) : (
         <>
-          <Moon className="h-4 w-4 text-text-muted group-hover:text-brand-lime transition-colors duration-200" />
-          {showLabel && <span className="hidden sm:inline">Dark</span>}
+          <Moon className="h-4 w-4 shrink-0 text-text-muted group-hover:text-brand-lime transition-colors duration-200" />
+          {showLabel && <span className="hidden sm:inline whitespace-nowrap">Dark</span>}
         </>
       )}
     </button>
@@ -70,7 +70,7 @@ function HeaderThemeButton({
 }
 
 function HeaderNotificationsButton({ className }: { className?: string }) {
-  const { status, convexUser } = useAuth();
+  const { status, convexUser, getFreshToken } = useAuth();
   const [unread, setUnread] = React.useState(0);
   const isAuthed = status === "authenticated";
 
@@ -81,9 +81,11 @@ function HeaderNotificationsButton({ className }: { className?: string }) {
     let cancelled = false;
     (async () => {
       try {
+        const token = await getFreshToken().catch(() => undefined);
         const count = await convexClient.query<number>(
           "notifications:getUnreadCount",
           { user_id: convexUser._id },
+          token,
         );
         if (!cancelled) setUnread(count);
       } catch {
@@ -93,7 +95,7 @@ function HeaderNotificationsButton({ className }: { className?: string }) {
     return () => {
       cancelled = true;
     };
-  }, [isAuthed, convexUser?._id]);
+  }, [isAuthed, convexUser?._id, getFreshToken]);
 
   if (!isAuthed) return null;
 
@@ -109,7 +111,7 @@ function HeaderNotificationsButton({ className }: { className?: string }) {
     >
       <Bell className="size-5" />
       {unread > 0 && (
-        <span className="absolute -top-0.5 -right-0.5 min-w-[1rem] h-4 px-1 inline-flex items-center justify-center text-[10px] font-bold bg-brand-lime text-black rounded-full">
+        <span className="absolute -top-0.5 -right-0.5 min-w-[1rem] h-4 px-1 inline-flex items-center justify-center text-[10px] font-bold bg-brand-lime text-white dark:text-black rounded-full">
           {unread > 9 ? "9+" : unread}
         </span>
       )}
@@ -187,6 +189,7 @@ export function Header() {
               alt="Turfzo Logo"
               width={44}
               height={44}
+              unoptimized
               className={cn(
                 "transition-all duration-300",
                 scrolled && !open ? "h-8 w-8 lg:h-9 lg:w-9" : "h-10 w-10 lg:h-11 lg:w-11"

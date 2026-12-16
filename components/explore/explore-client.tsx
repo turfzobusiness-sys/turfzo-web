@@ -49,8 +49,9 @@ import {
   GiTennisRacket,
   GiAmericanFootballBall,
 } from "@/components/ui/sport-icons";
+import { ResilientImage } from "@/components/ui/resilient-image";
 import { Header } from "@/components/ui/header-2";
-import { getLocalTurfImage } from "@/lib/turf-images";
+import { getFallbackTurfImage, getLocalTurfImage } from "@/lib/turf-images";
 import { isTestVenue } from "@/lib/venue-utils";
 import Footer from "@/components/Footer";
 import { convexClient } from "@/lib/convex";
@@ -127,6 +128,7 @@ interface TurfDisplay {
   premium: boolean;
   facilities: string[];
   image: string;
+  fallbackImage: string;
   city?: string;
   /** Owner's own description of the venue (may be absent). */
   description?: string;
@@ -161,9 +163,12 @@ function mapTurf(t: ConvexTurf): TurfDisplay {
     premium: t.tier === "premium",
     facilities: t.amenities ?? [],
     image: getLocalTurfImage(t),
+    fallbackImage: getFallbackTurfImage(t),
     city: t.city,
     description: t.description,
-    imageGallery: t.image_gallery,
+    imageGallery: (t.image_gallery ?? [])
+      .map((src) => getLocalTurfImage({ ...t, image_url: src }))
+      .filter(Boolean),
     timezoneOffsetMinutes: t.timezone_offset_minutes,
     hasFloodlights: t.has_floodlights,
     hasFreeParking: t.has_free_parking,
@@ -1156,10 +1161,9 @@ export default function ExploreClient({
       setPromoInput(code);
       setPricePreview(preview);
     } catch (err) {
+      const { getErrorMessage } = await import("@/lib/errors");
       setPromoError(
-        err instanceof Error
-          ? err.message
-          : "Could not apply that promo code.",
+        getErrorMessage(err, "Could not apply that promo code."),
       );
     } finally {
       setApplyingPromo(false);
@@ -2068,8 +2072,9 @@ export default function ExploreClient({
                                   className="cursor-pointer flex flex-col flex-grow focus-visible:outline-2 focus-visible:outline-brand-lime focus-visible:outline-offset-2"
                                 >
                                   <div className="relative w-full h-48 bg-elevated overflow-hidden shrink-0">
-                                    <Image
+                                    <ResilientImage
                                       src={turf.image}
+                                      fallbackSrc={turf.fallbackImage}
                                       alt={turf.name}
                                       fill
                                       sizes="(max-width: 640px) 100vw, 33vw"
@@ -2183,8 +2188,9 @@ export default function ExploreClient({
                       >
                         {/* Image banner */}
                         <div className="relative w-full h-48 bg-elevated overflow-hidden shrink-0">
-                          <Image
+                          <ResilientImage
                             src={turf.image}
+                            fallbackSrc={turf.fallbackImage}
                             alt={turf.name}
                             fill
                             sizes="(max-width: 640px) 100vw, 33vw"
@@ -2329,8 +2335,9 @@ export default function ExploreClient({
                   photoGallery.length > 1 ? "md:col-span-2" : ""
                 }`}
               >
-                <Image
+                <ResilientImage
                   src={photoGallery[0]}
+                  fallbackSrc={selectedTurf.fallbackImage}
                   alt={selectedTurf.name}
                   fill
                   sizes="(max-width: 768px) 100vw, 66vw"
@@ -2345,8 +2352,9 @@ export default function ExploreClient({
                       key={src}
                       className="relative flex-1 w-full overflow-hidden group"
                     >
-                      <Image
+                      <ResilientImage
                         src={src}
+                        fallbackSrc={selectedTurf.fallbackImage}
                         alt={`${selectedTurf.name} photo`}
                         fill
                         sizes="(max-width: 768px) 100vw, 33vw"

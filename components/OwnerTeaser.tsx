@@ -13,10 +13,10 @@ export default function OwnerTeaser() {
   return (
     <section
       id="for-owners-teaser"
-      className="py-20 sm:py-28 bg-surface border-t border-border-default"
+      className="py-16 sm:py-20 bg-surface border-t border-border-default"
     >
       <div className="max-w-7xl mx-auto px-6 md:px-8">
-        <div className="rounded-2xl border border-border-default bg-bg p-6 sm:p-10 lg:p-14 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
           {/* Left: Dual Device Visual */}
           <div className="lg:col-span-6 flex flex-col items-center">
             <div className="relative w-full max-w-[540px] aspect-[1400/880]">
@@ -25,22 +25,23 @@ export default function OwnerTeaser() {
                 alt="Turfzo player mobile booking and owner facility operations running in real-time sync"
                 width={1400}
                 height={880}
-                className="w-full h-auto drop-shadow-2xl"
+                unoptimized
+                className="relative w-full h-auto drop-shadow-xl"
               />
             </div>
             <div className="mt-4 flex flex-wrap items-center justify-center gap-3 text-[11px] font-mono text-text-muted">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface border border-border-default">
-                <Smartphone className="w-3.5 h-3.5 text-brand-lime" /> Android Partner App
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-bg border border-border-default">
+                <Smartphone className="w-3.5 h-3.5 text-brand-text" /> Android Partner App
               </span>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface border border-border-default">
-                <Monitor className="w-3.5 h-3.5 text-brand-lime" /> Web Partner Console
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-bg border border-border-default">
+                <Monitor className="w-3.5 h-3.5 text-brand-text" /> Web Partner Console
               </span>
             </div>
           </div>
 
           {/* Right: Founding Partner Value Proposition */}
-          <div className="lg:col-span-6 space-y-6">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-lime/10 border border-brand-lime/25 text-brand-lime text-xs font-mono font-semibold uppercase tracking-wider">
+          <div className="lg:col-span-6 space-y-5">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-lime/10 border border-brand-lime/25 text-brand-text text-xs font-mono font-semibold uppercase tracking-wider">
               <Building2 className="w-3.5 h-3.5" />
               <span>For Sports Facility Owners</span>
             </div>
@@ -67,14 +68,14 @@ export default function OwnerTeaser() {
             <div className="flex flex-wrap items-center gap-3 pt-2">
               <Link
                 href="/owners"
-                className="inline-flex items-center gap-2 bg-brand-lime hover:bg-brand-lime-hover text-white dark:text-black font-sans font-bold px-6 py-3.5 rounded-xl text-sm transition-colors shadow-sm"
+                className="inline-flex items-center gap-2 bg-brand-lime hover:bg-brand-lime-hover text-white dark:text-black font-sans font-bold px-6 py-3 rounded-xl text-sm transition-colors shadow-sm"
               >
                 Explore Owner Features
                 <ArrowRight className="w-4 h-4" />
               </Link>
               <Link
                 href="/owners/register"
-                className="inline-flex items-center gap-2 border border-border-default hover:border-border-strong text-text-main font-sans font-semibold px-5 py-3.5 rounded-xl text-sm transition-colors"
+                className="inline-flex items-center gap-2 border border-border-default hover:border-border-strong text-text-main font-sans font-semibold px-5 py-3 rounded-xl text-sm transition-colors"
               >
                 Register Ground Free
               </Link>
