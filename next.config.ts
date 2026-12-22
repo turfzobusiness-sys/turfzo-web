@@ -180,12 +180,14 @@ const nextConfig: NextConfig = {
         source: "/:all*(webp|jpg|jpeg|png|svg|ico)",
         headers: [
           {
+            // Public asset filenames are unhashed; avoid `immutable` so
+            // in-place replacements propagate instead of sticking for a year.
             key: "Cache-Control",
-            value: "public, max-age=31536000, immutable",
+            value: "public, max-age=86400, stale-while-revalidate=604800",
           },
           {
             key: "CDN-Cache-Control",
-            value: "public, max-age=31536000, immutable",
+            value: "public, max-age=86400, stale-while-revalidate=604800",
           },
         ],
       },

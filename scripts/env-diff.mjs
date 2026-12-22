@@ -46,10 +46,26 @@ function parseEnvFile(path) {
 const example = parseEnvFile(examplePath);
 const local = parseEnvFile(localPath);
 
+// Keys in .env.example that are optional for local Next.js dev (monitoring,
+// email integrations, CI-only deploy keys, and backend-only Convex secrets).
+const OPTIONAL_KEYS = new Set([
+  "NEXT_PUBLIC_USE_MOCK",
+  "NEXT_PUBLIC_SENTRY_DSN",
+  "SENTRY_AUTH_TOKEN",
+  "NEXT_PUBLIC_POSTHOG_KEY",
+  "NEXT_PUBLIC_POSTHOG_HOST",
+  "CONVEX_DEPLOY_KEY",
+  "CASHFREE_SECRET_KEY",
+  "CASHFREE_WEBHOOK_SECRET",
+  "EMAIL_PROVIDER_API_KEY",
+  "EMAIL_FROM_ADDRESS",
+]);
+
 const PUBLIC_KEYS = Array.from(example.keys()).filter((k) => k.startsWith("NEXT_PUBLIC_"));
 const SERVER_KEYS = Array.from(example.keys()).filter((k) => !k.startsWith("NEXT_PUBLIC_"));
 
 let missingRequired = 0;
+let missingOptional = 0;
 let missingRecommended = 0;
 let unexpected = 0;
 
@@ -61,6 +77,7 @@ function checkGroup(label, keys) {
     const inExample = example.has(key);
     const inLocal = local.has(key);
     const value = local.get(key);
+    const isOptional = OPTIONAL_KEYS.has(key);
 
     if (!inExample) {
       console.log(`  ⚠️  ${key}  (in .env.local but not in .env.example — consider adding to template)`);
@@ -69,8 +86,13 @@ function checkGroup(label, keys) {
     }
 
     if (!inLocal) {
-      console.log(`  ❌ ${key}  (missing)`);
-      missingRequired++;
+      if (isOptional) {
+        console.log(`  ⚪ ${key}  (optional/CI/backend — not set)`);
+        missingOptional++;
+      } else {
+        console.log(`  ❌ ${key}  (missing)`);
+        missingRequired++;
+      }
     } else if (!value || value.length === 0) {
       console.log(`  ⚠️  ${key}  (set but empty)`);
       missingRecommended++;
@@ -87,6 +109,7 @@ checkGroup("Server-only secrets", SERVER_KEYS);
 
 console.log("— Summary —");
 console.log(`  Missing required: ${missingRequired}`);
+console.log(`  Missing optional: ${missingOptional}`);
 console.log(`  Set but empty:    ${missingRecommended}`);
 console.log(`  Unexpected:       ${unexpected}`);
 
