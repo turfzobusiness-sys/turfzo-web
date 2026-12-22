@@ -18,7 +18,7 @@ jobs:
       - name: Checkout turfzo-backend
         uses: actions/checkout@v4
         with:
-          repository: shaikhakramshakil/turfzo-backend
+          repository: turfzobusiness-sys/turfzo-backend
           path: turfzo-backend
           token: ${{ secrets.GH_PAT || github.token }}
 
