@@ -44,7 +44,7 @@ try {
     if (data.booking_id) url = "/bookings";
     // The tournament detail route is /tournament/[tournamentId] (singular).
     // "/tournaments/<id>" 404s — /tournaments only reads an ?id= query.
-    else if (data.tournament_id) url = "/tournament/" + data.tournament_id;
+    else if (data.tournament_id) url = "/tournament/" + encodeURIComponent(String(data.tournament_id));
     else if (data.type === "owner_approved" || data.type === "turf_approved") {
       url = "/owners/dashboard";
     }
@@ -94,7 +94,7 @@ export function GET() {
       "Content-Type": "application/javascript; charset=utf-8",
       "Cache-Control": "public, max-age=0, must-revalidate",
       "Service-Worker-Allowed": "/",
-      "Content-Security-Policy": "default-src 'none'; script-src https://www.gstatic.com",
+      "Content-Security-Policy": "default-src 'none'; script-src https://www.gstatic.com; connect-src https://*.googleapis.com https://*.firebaseio.com",
     },
   });
 }

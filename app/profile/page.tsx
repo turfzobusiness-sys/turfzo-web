@@ -225,7 +225,7 @@ export default function ProfilePage() {
 
     (async () => {
       try {
-        const data = await convexClient.query<UserReview[]>(
+        const data = await queryWithAuthRetry<UserReview[]>(
           "reviews:getByUser",
           { user_id: userId, limit: 50 },
         );
@@ -239,7 +239,7 @@ export default function ProfilePage() {
 
     (async () => {
       try {
-        const data = await convexClient.query<FavoriteWithTurf[]>(
+        const data = await queryWithAuthRetry<FavoriteWithTurf[]>(
           "favorites:getByUser",
           { user_id: userId, limit: 50 },
         );
@@ -253,7 +253,7 @@ export default function ProfilePage() {
 
     (async () => {
       try {
-        const data = await convexClient.query<PaymentOrder[]>(
+        const data = await queryWithAuthRetry<PaymentOrder[]>(
           "payments_history:getMyPaymentHistory",
           { limit: 50 },
         );
@@ -268,11 +268,11 @@ export default function ProfilePage() {
     (async () => {
       try {
         const [all, unread] = await Promise.all([
-          convexClient.query<UserNotification[]>("notifications:getByUser", {
+          queryWithAuthRetry<UserNotification[]>("notifications:getByUser", {
             user_id: userId,
             limit: 50,
           }),
-          convexClient.query<number>("notifications:getUnreadCount", {
+          queryWithAuthRetry<number>("notifications:getUnreadCount", {
             user_id: userId,
           }),
         ]);
@@ -290,7 +290,7 @@ export default function ProfilePage() {
     return () => {
       cancelled = true;
     };
-  }, [status, convexUser?._id]);
+  }, [status, convexUser?._id, queryWithAuthRetry]);
 
   // Sync user fields into local form state when convexUser first arrives.
   // Only fires when the user identity changes to avoid clobbering user edits.
@@ -394,13 +394,13 @@ export default function ProfilePage() {
       toast.error("No email address on file.");
       return;
     }
-    // A Firebase identity is the authoritative signal that this account has
-    // no Convex-side password: Google/phone/OTP sign-ins never set one.
-    const isFirebaseBacked = Boolean(firebaseUser) || !convexUser;
-    if (isFirebaseBacked) {
+    const hasPasswordProvider = Boolean(
+      firebaseUser?.providerData?.some((p) => p.providerId === "password"),
+    );
+    if (!hasPasswordProvider || !convexUser) {
       toast.info("This account signs in with Google or a one-time code", {
         description:
-          "There is no Turfzo password to reset. Use \"Forgot password\" on the sign-in screen, or continue with the same Google/OTP method you signed up with.",
+          "There is no Turfzo password to reset. Continue with the Google or phone OTP method you signed up with.",
       });
       return;
     }
@@ -474,6 +474,31 @@ export default function ProfilePage() {
     return (
       <div className="min-h-screen flex items-center justify-center bg-bg">
         <Loader2 className="w-10 h-10 text-brand-lime animate-spin" />
+      </div>
+    );
+  }
+
+  if (status === "error" || !convexUser) {
+    return (
+      <div className="flex flex-col min-h-screen bg-bg text-text-main">
+        <Header />
+        <main className="flex-grow flex items-center justify-center p-6 pt-24">
+          <div className="max-w-md w-full bg-surface border border-border-default rounded-md p-8 text-center space-y-4">
+            <h1 className="font-sans text-xl font-bold text-text-main">
+              Could not load your profile
+            </h1>
+            <p className="font-sans text-sm text-text-muted">
+              We had trouble verifying your session. Please sign in again to continue.
+            </p>
+            <Link
+              href="/auth/login?redirect=/profile"
+              className="inline-flex items-center justify-center rounded-md bg-brand-lime px-5 py-2.5 text-sm font-bold text-white dark:text-black hover:bg-brand-lime-hover"
+            >
+              Sign in again
+            </Link>
+          </div>
+        </main>
+        <Footer />
       </div>
     );
   }

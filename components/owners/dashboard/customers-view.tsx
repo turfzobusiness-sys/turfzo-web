@@ -9,6 +9,8 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Tag, Users } from "lucide-react";
 import { toast } from "sonner";
+import { getErrorMessage } from "@/lib/errors";
+import { MockConvexHttpClient } from "@/lib/mock-convex";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -112,6 +114,7 @@ export default function CustomersView({
   apiCtx: OwnerApiCtx;
 }) {
   const api = createOwnerApi(apiCtx);
+  const isMockApi = apiCtx.client instanceof MockConvexHttpClient;
   const [profiles, setProfiles] = useState<CustomerProfile[] | null>(null);
   const [segmentFilter, setSegmentFilter] = useState("all");
   const [search, setSearch] = useState("");
@@ -125,11 +128,16 @@ export default function CustomersView({
       try {
         const ps = await api.customerProfiles(ownerId);
         if (cancelled) return;
-        setProfiles(ps && ps.length > 0 ? ps : FALLBACK_PROFILES);
+        setProfiles(ps && ps.length > 0 ? ps : isMockApi ? FALLBACK_PROFILES : []);
       } catch (err) {
         if (!cancelled) {
           console.error("Customers load failed:", err);
-          setProfiles(FALLBACK_PROFILES);
+          if (isMockApi) {
+            setProfiles(FALLBACK_PROFILES);
+          } else {
+            setProfiles([]);
+            toast.error(getErrorMessage(err, "Could not load customer profiles."));
+          }
         }
       }
     })();
@@ -137,7 +145,7 @@ export default function CustomersView({
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ownerId]);
+  }, [ownerId, isMockApi]);
 
   const filtered = useMemo(() => {
     if (!profiles) return null;

@@ -152,6 +152,7 @@ export default function ChhatrapatiSambhajinagarTurfGuide() {
               src="/images/marketing/explore/football-card.webp"
               alt="Floodlit football and box cricket turf in Chhatrapati Sambhajinagar CSN Aurangabad"
               fill
+              sizes="(max-width: 896px) 100vw, 896px"
               className="object-cover"
             />
           </div>

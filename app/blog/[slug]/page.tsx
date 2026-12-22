@@ -281,7 +281,13 @@ export default async function BlogPostPage({ params }: Props) {
           </header>
 
           <div className="relative w-full aspect-[21/9] rounded-xl overflow-hidden mb-10 bg-elevated border border-border-default">
-            <Image src={post.image} alt={post.title} fill className="object-cover" />
+            <Image
+              src={post.image}
+              alt={post.title}
+              fill
+              sizes="(max-width: 896px) 100vw, 896px"
+              className="object-cover"
+            />
           </div>
 
           <div className="prose dark:prose-invert prose-brand max-w-none font-sans text-sm sm:text-base leading-relaxed text-text-muted">

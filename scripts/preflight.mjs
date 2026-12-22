@@ -6,10 +6,29 @@
  * Does NOT print secret values. Only prints key names + whether they're set.
  */
 
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
+function parseEnvFile(path) {
+  const map = new Map();
+  if (!existsSync(path)) return map;
+  const text = readFileSync(path, "utf8");
+  for (const rawLine of text.split("\n")) {
+    const line = rawLine.trim();
+    if (!line || line.startsWith("#")) continue;
+    const eq = line.indexOf("=");
+    if (eq === -1) continue;
+    const key = line.slice(0, eq).trim();
+    const rawValue = line.slice(eq + 1).trim();
+    const value = rawValue.replace(/^(['"])(.*)\1$/, "$2");
+    map.set(key, value);
+  }
+  return map;
+}
+
 const isProd = process.env.NODE_ENV === "production";
+const envFile = resolve(process.cwd(), ".env.local");
+const localEnv = parseEnvFile(envFile);
 
 const REQUIRED_PUBLIC = [
   "NEXT_PUBLIC_FIREBASE_API_KEY",
@@ -36,7 +55,7 @@ const RECOMMENDED = [
 ];
 
 function checkKey(key) {
-  const v = process.env[key];
+  const v = process.env[key] ?? localEnv.get(key);
   if (!v || v.trim().length === 0) return false;
   return true;
 }
@@ -52,11 +71,10 @@ if (isProd) {
   console.log("Mode: development (warnings only)\n");
 }
 
-const envFile = resolve(process.cwd(), ".env.local");
 if (existsSync(envFile)) {
-  console.log("✅ .env.local found");
+  console.log("✅ .env.local found (loaded for local checks)");
 } else {
-  console.log("⚠️  .env.local not found (relying on shell env / Vercel env)");
+  console.log("⚠️  .env.local not found (relying on shell / Cloudflare Workers env)");
 }
 
 console.log("\n— Required public env vars —");
@@ -108,7 +126,7 @@ if (errors === 0) {
 } else {
   console.log(`❌ ${errors} required env var(s) missing. ${warnings} warning(s).`);
   if (isProd) {
-    console.log("\nSet them in Vercel → Project → Settings → Environment Variables,");
+    console.log("\nSet them in Cloudflare Workers / GitHub Environment Secrets,");
     console.log("or in your .env.local for local production builds.");
   } else {
     console.log("\nSet them in your .env.local file.");

@@ -37,6 +37,14 @@ export default function VerifyPhonePage() {
     return () => window.clearInterval(t);
   }, [countdown]);
 
+  if (status === "initial" || status === "loading") {
+    return (
+      <div className="min-h-screen bg-bg flex items-center justify-center p-4">
+        <Loader2 className="w-8 h-8 animate-spin text-brand-lime" />
+      </div>
+    );
+  }
+
   if (status !== "authenticated") {
     return (
       <div className="min-h-screen bg-bg flex items-center justify-center p-4">

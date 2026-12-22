@@ -69,9 +69,9 @@ const faqItems = [
       "Yes, Turfzo uses Cashfree for payment processing, supporting UPI, credit cards, debit cards, and net banking.",
   },
   {
-    question: "Do I need to download an app to book?",
+    question: "Do I need to download the app to book?",
     answer:
-      "No, you can book directly on turfzo.app from any browser. We also have a mobile app if you prefer.",
+      "You can browse all verified venues, live hourly calendars, and upfront pricing directly on turfzo.app in any browser, and complete slot bookings cleanly in the Turfzo Android app.",
   },
   {
     question: "What happens if it rains on my booking day?",

@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Mail, Lock, Eye, EyeOff, Loader2, Check, Phone } from "lucide-react";
+import { Mail, Lock, Eye, EyeOff, Loader2, Phone } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth-context";
 import { useAuthModal } from "@/lib/auth-modal-context";
@@ -24,18 +24,27 @@ export function SignInForm({ onSuccess }: { onSuccess?: () => void }) {
   const [turnstileToken, setTurnstileToken] = React.useState("");
   const [turnstileResetKey, setTurnstileResetKey] = React.useState(0);
   const turnstileEnforced = isTurnstileConfigured();
+  const redirectTimerRef = React.useRef<number | null>(null);
+
+  React.useEffect(() => {
+    return () => {
+      if (redirectTimerRef.current !== null) {
+        window.clearTimeout(redirectTimerRef.current);
+      }
+    };
+  }, []);
 
   const handlePostAuth = () => {
     onSuccess?.();
     toast.success("Signed in successfully!");
-    setTimeout(() => {
+    redirectTimerRef.current = window.setTimeout(() => {
       closeAuthModal();
       // W1: defense in depth — never push an external URL.
       const target = safeRedirectTarget(returnTo);
       if (target) {
         router.push(target);
       }
-    }, 2000);
+    }, 300);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -98,12 +107,6 @@ export function SignInForm({ onSuccess }: { onSuccess?: () => void }) {
         </div>
       )}
 
-      {false && (
-        <div className="rounded-md border border-green-500/30 bg-green-500/10 px-3 py-2 font-sans text-xs text-green-400 flex items-center gap-2">
-          <Check className="w-3.5 h-3.5" /> Signed in successfully!
-        </div>
-      )}
-
       {/* Email */}
       <div className="relative">
         <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted transition-colors" />
@@ -157,7 +160,7 @@ export function SignInForm({ onSuccess }: { onSuccess?: () => void }) {
           type="button"
           onClick={() => {
             closeAuthModal();
-            window.location.href = "/forgot-password";
+            router.push("/forgot-password");
           }}
           className="font-sans text-xs font-medium text-text-muted hover:text-text-main transition-colors"
         >
@@ -238,7 +241,7 @@ export function SignInForm({ onSuccess }: { onSuccess?: () => void }) {
         type="button"
         onClick={() => {
           closeAuthModal();
-          window.location.href = "/auth/verify-phone";
+          router.push("/auth/verify-phone");
         }}
         disabled={loading}
         className={cn(

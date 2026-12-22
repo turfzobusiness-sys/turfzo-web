@@ -15,6 +15,16 @@
 
 export type ErrorSeverity = "info" | "warning" | "critical";
 
+export class ConvexTransportError extends Error {
+  convexCode?: string;
+
+  constructor(message: string, convexCode?: string) {
+    super(message);
+    this.name = "ConvexTransportError";
+    this.convexCode = convexCode;
+  }
+}
+
 export class AppError extends Error {
   code: string;
   severity: ErrorSeverity;
@@ -93,6 +103,25 @@ const CONVEX_ERROR_MESSAGES: Record<string, string> = {
   RATE_LIMITED: "Too many requests. Please wait a moment.",
 };
 
+function extractConvexDomainMessage(rawMsg: string): string {
+  const uncaughtMatch = rawMsg.match(/Uncaught (?:Convex)?Error:\s*([^\r\n]+)/);
+  if (uncaughtMatch?.[1]) {
+    return uncaughtMatch[1].trim();
+  }
+  const withoutHeader = rawMsg
+    .replace(/^\[CONVEX [^\]]+\]\s*(?:\[Request ID: [^\]]+\]\s*)?(?:Server Error\s*)?/i, "")
+    .trim();
+  const firstLine = withoutHeader.split(/\r?\n/)[0]?.trim() ?? "";
+  return firstLine;
+}
+
+function isSafeDomainMessage(msg: string): boolean {
+  if (!msg || msg.length > 220) return false;
+  return !/\b(TypeError|ReferenceError|SyntaxError|RangeError|Cannot read propert|is not a function|is not defined|Called by client|Request ID:|convex\/|node_modules)\b/i.test(
+    msg,
+  ) && !/\.(?:ts|js):\d+/i.test(msg) && !/https?:\/\//i.test(msg);
+}
+
 // =============================================================================
 // classifyError — the core function
 // =============================================================================
@@ -130,11 +159,15 @@ export function classifyError(err: unknown): AppError {
   }
 
   // --- Convex API errors ---
-  // Convex throws: 'Convex mutation "module:function" failed' or contains errorMessage
-  if (msg.includes("Convex ") && msg.includes("failed")) {
-    // Extract the Convex error code if present
-    const convexCodeMatch = msg.match(/code["\s:]+(\w+)/i);
-    const code = convexCodeMatch?.[1];
+  // Includes both ConvexTransportError thrown by lib/convex.ts and SDK strings
+  // such as 'Convex mutation "module:function" failed'.
+  const isConvexError =
+    err instanceof ConvexTransportError ||
+    (msg.includes("Convex ") && msg.includes("failed"));
+  if (isConvexError) {
+    const code =
+      (err instanceof ConvexTransportError ? err.convexCode : undefined) ??
+      msg.match(/code["\s:]+(\w+)/i)?.[1];
 
     if (code && CONVEX_ERROR_MESSAGES[code]) {
       return new AppError(`CONVEX_${code}`, CONVEX_ERROR_MESSAGES[code], {
@@ -144,39 +177,87 @@ export function classifyError(err: unknown): AppError {
       });
     }
 
-    // Check for common Convex error patterns in the message
-    if (msg.includes("not authenticated") || msg.includes("Not authenticated")) {
+    const clean = extractConvexDomainMessage(msg);
+    const lower = clean.toLowerCase();
+
+    if (
+      lower.includes("not authenticated") ||
+      lower.includes("authentication required") ||
+      lower.includes("invalid or expired authentication token") ||
+      lower.includes("token expired") ||
+      lower.includes("session expired") ||
+      lower.includes("must be signed in")
+    ) {
       return new AppError("CONVEX_UNAUTHORIZED", "Please sign in to continue.", {
         severity: "warning",
         cause: raw,
       });
     }
-    if (msg.includes("not found") || msg.includes("Not found")) {
-      return new AppError("CONVEX_NOT_FOUND", "The requested resource was not found.", {
-        severity: "warning",
-        cause: raw,
-      });
+    if (
+      lower.includes("rate limit") ||
+      lower.includes("too many requests") ||
+      lower.includes("too many attempts") ||
+      lower.includes("limit reached")
+    ) {
+      return new AppError(
+        "CONVEX_RATE_LIMITED",
+        isSafeDomainMessage(clean)
+          ? clean
+          : "Too many requests. Please wait a moment.",
+        { severity: "info", cause: raw },
+      );
     }
-    if (msg.includes("already") || msg.includes("conflict") || msg.includes("overlap")) {
-      return new AppError("CONVEX_CONFLICT", "This slot was just booked. Please pick another time.", {
-        severity: "warning",
-        cause: raw,
-      });
+    if (
+      lower.includes("permission") ||
+      lower.includes("not authorized") ||
+      lower.includes("unauthorized") ||
+      lower.includes("forbidden")
+    ) {
+      return new AppError(
+        "CONVEX_FORBIDDEN",
+        isSafeDomainMessage(clean)
+          ? clean
+          : "You don't have permission to do this.",
+        { severity: "warning", cause: raw },
+      );
     }
-    if (msg.includes("blocked")) {
-      return new AppError("CONVEX_BLOCKED", "This time slot is blocked by the turf owner.", {
-        severity: "warning",
-        cause: raw,
-      });
+    if (
+      lower.includes("already booked") ||
+      lower.includes("overlaps") ||
+      lower.includes("overlap") ||
+      lower.includes("slot conflict")
+    ) {
+      return new AppError(
+        "CONVEX_CONFLICT",
+        "This slot was just booked. Please pick another time.",
+        { severity: "warning", cause: raw },
+      );
     }
-    if (msg.includes("permission") || msg.includes("unauthorized") || msg.includes("forbidden")) {
-      return new AppError("CONVEX_FORBIDDEN", "You don't have permission to do this.", {
+    if (lower.includes("slot is blocked") || lower.includes("blocked by")) {
+      return new AppError(
+        "CONVEX_BLOCKED",
+        "This time slot is blocked by the turf owner.",
+        { severity: "warning", cause: raw },
+      );
+    }
+    if (lower.includes("not found")) {
+      return new AppError(
+        "CONVEX_NOT_FOUND",
+        isSafeDomainMessage(clean)
+          ? clean
+          : "The requested resource was not found.",
+        { severity: "warning", cause: raw },
+      );
+    }
+    if (isSafeDomainMessage(clean)) {
+      return new AppError("CONVEX_VALIDATION", clean, {
         severity: "warning",
+        reportable: false,
         cause: raw,
       });
     }
 
-    // Generic Convex error — don't expose internals
+    // Unexpected server crash — don't expose internals
     return new AppError("CONVEX_ERROR", "Something went wrong. Please try again.", {
       severity: "warning",
       reportable: true,

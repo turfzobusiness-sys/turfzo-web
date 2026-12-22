@@ -50,8 +50,10 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Server misconfigured." }, { status: 500 });
   }
 
-  const forwarded = req.headers.get("x-forwarded-for");
-  const remoteip = forwarded?.split(",")[0]?.trim() || undefined;
+  const remoteip =
+    req.headers.get("cf-connecting-ip")?.trim() ||
+    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+    undefined;
 
   let result: { success?: boolean; action?: string; hostname?: string };
   try {

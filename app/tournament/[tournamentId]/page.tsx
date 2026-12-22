@@ -20,6 +20,8 @@ import { isViewOnlyMode } from "@/lib/env";
 import { getLocalTournamentImage } from "@/lib/turf-images";
 import { buildOpenGraph } from "@/lib/seo";
 
+export const revalidate = 120;
+
 type Props = { params: Promise<{ tournamentId: string }> };
 
 interface TournamentDoc {
@@ -100,14 +102,20 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const title = `${t.name} — ${t.sport_type} Tournament`;
   const description = `${t.name} — ${t.tournament_type} tournament. Entry ₹${t.entry_fee}, prize pool ${t.prize_pool ? `₹${t.prize_pool.toLocaleString()}` : "Trophy"}. Register on the Turfzo app.`;
+  const indexable = t.status !== "draft" && t.status !== "cancelled";
   return {
     title,
     description,
+    robots: indexable ? undefined : { index: false, follow: true },
     openGraph: buildOpenGraph({
       title,
       description,
       url: `https://turfzo.app/tournament/${tournamentId}`,
-      image: t.image_url,
+      image: getLocalTournamentImage({
+        title: t.name,
+        sport: t.sport_type,
+        image_url: t.image_url,
+      }),
       alt: title,
     }),
     alternates: { canonical: `https://turfzo.app/tournament/${tournamentId}` },

@@ -11,6 +11,8 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { IndianRupee, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import { getErrorMessage } from "@/lib/errors";
+import { MockConvexHttpClient } from "@/lib/mock-convex";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -143,6 +145,7 @@ export default function PricingRulesView({
   apiCtx: OwnerApiCtx;
 }) {
   const api = createOwnerApi(apiCtx);
+  const isMockApi = apiCtx.client instanceof MockConvexHttpClient;
   const [rules, setRules] = useState<PricingRule[] | null>(null);
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
@@ -157,7 +160,12 @@ export default function PricingRulesView({
       } catch (err) {
         if (!cancelled) {
           console.error("Pricing rules load failed:", err);
-          setRules(FALLBACK_PRICING_RULES);
+          if (isMockApi) {
+            setRules(FALLBACK_PRICING_RULES);
+          } else {
+            setRules([]);
+            toast.error(getErrorMessage(err, "Could not load pricing rules."));
+          }
         }
       }
     })();
@@ -165,7 +173,7 @@ export default function PricingRulesView({
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ownerId]);
+  }, [ownerId, isMockApi]);
 
   const turfNameById = useMemo(
     () => new Map(venues.map((v) => [v._id, v.name])),

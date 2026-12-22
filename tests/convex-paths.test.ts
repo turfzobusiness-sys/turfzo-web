@@ -34,7 +34,7 @@ const WEBSITE_SCAN_DIRS = ["app", "components", "lib"];
 const CALL_PATH_RE = new RegExp(
   [
     String.raw`convexClient\.(?:query|mutation|action)(?:\s*<[^(]*>)?\(\s*["'\`]([a-z_][a-z0-9_]*:[a-zA-Z0-9_]+)`,
-    String.raw`withAuthRetry(?:\s*<[^(]*>)?\(\s*["'\`]([a-z_][a-z0-9_]*:[a-zA-Z0-9_]+)`,
+    String.raw`(?:query|mutate)?[Ww]ithAuthRetry(?:\s*<[^(]*>)?\(\s*["'\`]([a-z_][a-z0-9_]*:[a-zA-Z0-9_]+)`,
     String.raw`\bq(?:\s*<[^(]*>)?\(\s*["'\`]([a-z_][a-z0-9_]*:[a-zA-Z0-9_]+)`,
   ].join("|"),
   "g",

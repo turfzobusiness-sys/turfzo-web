@@ -151,14 +151,15 @@ export default function BlogIndex() {
                       src={post.image}
                       alt={post.title}
                       fill
+                      sizes="(max-width: 768px) 100vw, 50vw"
                       className="object-cover transition-transform duration-500 group-hover:scale-105"
                     />
-                    <div className="absolute top-3 left-3 bg-brand-lime text-black font-sans font-bold text-[10px] px-2.5 py-1 rounded-md">
+                    <div className="absolute top-3 left-3 bg-brand-lime text-white dark:text-black font-sans font-bold text-[10px] px-2.5 py-1 rounded-md">
                       {post.category}
                     </div>
                   </div>
                   <div className="p-6">
-                    <h2 className="font-sans font-bold text-lg text-text-main group-hover:text-brand-lime transition-colors">
+                    <h2 className="font-sans font-bold text-lg text-text-main group-hover:text-brand-text transition-colors">
                       {post.title}
                     </h2>
                     <p className="mt-2 text-xs text-text-muted font-sans leading-relaxed line-clamp-2">

@@ -8,6 +8,7 @@
 
 import React, { useEffect, useState } from "react";
 import { BarChart3, Minus, TrendingDown, TrendingUp } from "lucide-react";
+import { MockConvexHttpClient } from "@/lib/mock-convex";
 import { Badge } from "@/components/ui/badge";
 import {
   Table,
@@ -114,6 +115,25 @@ const FALLBACK_BREAKDOWN: Record<string, number> = {
   "Lords Cricket Ground": 507880,
 };
 
+const EMPTY_FORECAST: OwnerForecast = {
+  last_month_revenue: 0,
+  last_3_months_average: 0,
+  last_6_months_average: 0,
+  year_to_date_revenue: 0,
+  predicted_next_month: 0,
+  predicted_next_quarter: 0,
+  predicted_next_year: 0,
+  month_over_month_growth: 0,
+  average_booking_value: 0,
+  confidence_score: 0,
+  trend: "stable",
+  peak_days: [],
+  peak_hours: [],
+  turf_forecasts: [],
+  bookings_scanned: 0,
+  truncated: false,
+};
+
 export default function AnalyticsView({
   ownerId,
   apiCtx,
@@ -122,6 +142,7 @@ export default function AnalyticsView({
   apiCtx: OwnerApiCtx;
 }) {
   const api = createOwnerApi(apiCtx);
+  const isMockApi = apiCtx.client instanceof MockConvexHttpClient;
   const [comparison, setComparison] = useState<TurfComparisonRow[] | null>(null);
   const [forecast, setForecast] = useState<OwnerForecast | null>(null);
   const [breakdown, setBreakdown] = useState<Record<string, number> | null>(null);
@@ -135,19 +156,19 @@ export default function AnalyticsView({
         const start = new Date();
         start.setDate(start.getDate() - periodDays);
         const [cmp, fc, bd] = await Promise.all([
-          api.turfComparison(ownerId, start.toISOString(), end.toISOString()).catch(() => FALLBACK_COMPARISON),
-          api.forecast(ownerId).catch(() => FALLBACK_FORECAST),
-          api.earningsBreakdown(ownerId).catch(() => FALLBACK_BREAKDOWN),
+          api.turfComparison(ownerId, start.toISOString(), end.toISOString()).catch(() => (isMockApi ? FALLBACK_COMPARISON : [])),
+          api.forecast(ownerId).catch(() => (isMockApi ? FALLBACK_FORECAST : EMPTY_FORECAST)),
+          api.earningsBreakdown(ownerId).catch(() => (isMockApi ? FALLBACK_BREAKDOWN : {})),
         ]);
         if (cancelled) return;
-        setComparison(cmp && cmp.length > 0 ? cmp : FALLBACK_COMPARISON);
-        setForecast(fc && fc.last_month_revenue > 0 ? fc : FALLBACK_FORECAST);
-        setBreakdown(bd && Object.keys(bd).length > 0 ? bd : FALLBACK_BREAKDOWN);
+        setComparison(cmp && cmp.length > 0 ? cmp : isMockApi ? FALLBACK_COMPARISON : []);
+        setForecast(fc ?? (isMockApi ? FALLBACK_FORECAST : EMPTY_FORECAST));
+        setBreakdown(bd && Object.keys(bd).length > 0 ? bd : isMockApi ? FALLBACK_BREAKDOWN : {});
       } catch {
         if (!cancelled) {
-          setComparison(FALLBACK_COMPARISON);
-          setForecast(FALLBACK_FORECAST);
-          setBreakdown(FALLBACK_BREAKDOWN);
+          setComparison(isMockApi ? FALLBACK_COMPARISON : []);
+          setForecast(isMockApi ? FALLBACK_FORECAST : EMPTY_FORECAST);
+          setBreakdown(isMockApi ? FALLBACK_BREAKDOWN : {});
         }
       }
     })();
@@ -155,7 +176,7 @@ export default function AnalyticsView({
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ownerId, periodDays]);
+  }, [ownerId, periodDays, isMockApi]);
 
   const rangeTotal = comparison
     ? comparison.reduce((sum, r) => sum + r.revenue, 0)
