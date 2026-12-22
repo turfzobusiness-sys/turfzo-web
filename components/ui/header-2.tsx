@@ -111,7 +111,7 @@ function HeaderNotificationsButton({ className }: { className?: string }) {
     >
       <Bell className="size-5" />
       {unread > 0 && (
-        <span className="absolute -top-0.5 -right-0.5 min-w-[1rem] h-4 px-1 inline-flex items-center justify-center text-[10px] font-bold bg-brand-lime text-white dark:text-black rounded-full">
+        <span className="absolute -top-0.5 -right-0.5 min-w-[1rem] h-4 px-1 inline-flex items-center justify-center text-[10px] font-bold bg-brand-text text-white dark:bg-brand-lime dark:text-black rounded-full">
           {unread > 9 ? "9+" : unread}
         </span>
       )}
@@ -127,6 +127,8 @@ export function Header() {
   const { status, firebaseUser, convexUser, signOut } = useAuth();
   const { openAuthModal } = useAuthModal();
   const isAuthed = status === "authenticated";
+  const canAccessOwnerDashboard =
+    isAuthed && (convexUser?.role === "owner" || convexUser?.role === "admin");
 
   React.useEffect(() => {
     if (open) {
@@ -185,7 +187,7 @@ export function Header() {
             aria-label="Turfzo home"
           >
             <Image
-              src="/turfzo_mascot.svg"
+              src="/turfzo_mascot.webp"
               alt="Turfzo Logo"
               width={44}
               height={44}
@@ -229,7 +231,7 @@ export function Header() {
                 </Link>
               );
             })}
-            {isAuthed && (
+            {canAccessOwnerDashboard && (
               <Link
                 href="/owners/dashboard"
                 aria-current={isActive(pathname, "/owners/dashboard") ? "page" : undefined}
@@ -401,7 +403,7 @@ export function Header() {
                 </Link>
               );
             })}
-            {isAuthed && (
+            {canAccessOwnerDashboard && (
               <Link
                 href="/owners/dashboard"
                 onClick={() => setOpen(false)}

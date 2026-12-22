@@ -1,9 +1,15 @@
 "use client";
 
+import { useSyncExternalStore } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { LAUNCH_CITIES } from "@/lib/launch-cities";
 import { CITY_LINKS } from "@/lib/city-data";
+import { useTheme } from "@/lib/theme-context";
+
+const subscribeNoop = () => () => {};
+const getClientMounted = () => true;
+const getServerMounted = () => false;
 
 const InstagramIcon = (props: React.SVGProps<SVGSVGElement>) => (
   <svg
@@ -86,11 +92,21 @@ const FOOTER_COLUMNS = [
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
+  const { resolved } = useTheme();
+  const mounted = useSyncExternalStore(
+    subscribeNoop,
+    getClientMounted,
+    getServerMounted,
+  );
+  const domeSrc =
+    resolved === "dark"
+      ? "/images/footer/dome-dark.webp"
+      : "/images/footer/dome-light.webp";
 
   return (
     <footer
       id="contact"
-      className="relative w-full bg-[#EBEFEE] text-[#141C1A] border-t border-black/[0.06] dark:bg-bg dark:text-text-main dark:border-border-default overflow-hidden"
+      className="relative w-full bg-bg text-text-main border-t border-border-default overflow-hidden"
     >
       {/* Editorial directory & metadata aligned to site container (max-w-7xl) */}
       <div className="relative z-10 max-w-7xl mx-auto px-6 md:px-8 pt-12 sm:pt-14 pb-5">
@@ -99,18 +115,19 @@ export default function Footer() {
           <div className="flex flex-col gap-4 max-w-[320px]">
             <Link href="/" className="flex items-center gap-2.5 w-fit group" aria-label="Turfzo home">
               <Image
-                src="/turfzo_mascot.svg"
+                src="/turfzo_mascot.webp"
                 alt="Turfzo Logo"
                 width={36}
                 height={36}
+                unoptimized
                 className="w-9 h-9 transition-transform duration-300 group-hover:scale-105"
               />
-              <span className="font-sans font-extrabold text-[26px] text-[#141C1A] dark:text-text-main tracking-tight leading-none">
+              <span className="font-sans font-extrabold text-[26px] text-text-main tracking-tight leading-none">
                 turf<span className="text-brand-text">zo</span>
               </span>
             </Link>
 
-            <p className="text-[#45504D] dark:text-text-muted text-[15px] font-sans leading-[1.55]">
+            <p className="text-text-muted text-[15px] font-sans leading-[1.55]">
               Book verified sports turfs &amp; courts online across India&apos;s top cities.
             </p>
 
@@ -123,7 +140,7 @@ export default function Footer() {
                     href={social.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-[#141C1A]/85 hover:text-[#141C1A] dark:text-text-main/80 dark:hover:text-text-main transition-colors duration-200"
+                    className="text-text-main/80 hover:text-text-main transition-colors duration-200"
                     aria-label={social.label}
                   >
                     <IconComp className="w-[19px] h-[19px]" />
@@ -140,7 +157,7 @@ export default function Footer() {
                 key={col.title}
                 className={`flex flex-col gap-3.5${idx === 2 ? " col-span-2 sm:col-span-1" : ""}`}
               >
-                <span className="text-[15px] font-sans font-bold text-[#141C1A] dark:text-text-main">
+                <span className="text-[15px] font-sans font-bold text-text-main">
                   {col.title}
                 </span>
                 <ul className="flex flex-col gap-3">
@@ -148,7 +165,7 @@ export default function Footer() {
                     <li key={link.name}>
                       <Link
                         href={link.href}
-                        className="text-[15px] font-sans text-[#45504D] hover:text-[#141C1A] dark:text-text-muted dark:hover:text-text-main transition-colors whitespace-nowrap"
+                        className="text-[15px] font-sans text-text-muted hover:text-text-main transition-colors whitespace-nowrap"
                       >
                         {link.name}
                       </Link>
@@ -161,12 +178,12 @@ export default function Footer() {
         </div>
 
         {/* Hairline divider directly above the mist horizon */}
-        <div className="border-t border-[#D2D8D6] dark:border-border-default pt-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-[13px] font-sans text-[#525E5B] dark:text-text-muted">
+        <div className="border-t border-border-default pt-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-[13px] font-sans text-text-muted">
           <span>
             Play under floodlights ·{" "}
             <Link
               href="/explore"
-              className="hover:text-[#141C1A] dark:hover:text-text-main transition-colors"
+              className="hover:text-text-main transition-colors"
             >
               {LAUNCH_CITIES.length} Launch Cities
             </Link>
@@ -175,13 +192,13 @@ export default function Footer() {
             <span>Turfzo © {currentYear}. All Rights Reserved</span>
             <Link
               href="/privacy"
-              className="hover:text-[#141C1A] dark:hover:text-text-main transition-colors"
+              className="hover:text-text-main transition-colors"
             >
               Privacy
             </Link>
             <Link
               href="/terms"
-              className="hover:text-[#141C1A] dark:hover:text-text-main transition-colors"
+              className="hover:text-text-main transition-colors"
             >
               Terms
             </Link>
@@ -199,10 +216,10 @@ export default function Footer() {
         </nav>
       </div>
 
-      {/* Full-bleed 4K stadium dome panorama with pre-baked top alpha feather */}
+      {/* Full-bleed stadium dome panorama — render only active theme lazily so browsers download one asset */}
       <div
         aria-hidden="true"
-        className="pointer-events-none select-none relative w-full min-h-[250px] aspect-[3840/1463] -mt-2 z-0"
+        className="pointer-events-none select-none relative w-full min-h-[250px] aspect-[1920/732] -mt-2 z-0"
         style={{
           maskImage:
             "linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.35) 10%, rgba(0, 0, 0, 0.85) 22%, #000 32%, #000 100%)",
@@ -210,24 +227,18 @@ export default function Footer() {
             "linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.35) 10%, rgba(0, 0, 0, 0.85) 22%, #000 32%, #000 100%)",
         }}
       >
-        <Image
-          src="/images/footer/dome-light.webp"
-          alt=""
-          fill
-          sizes="100vw"
-          loading="eager"
-          unoptimized
-          className="object-cover object-bottom dark:hidden"
-        />
-        <Image
-          src="/images/footer/dome-dark.webp"
-          alt=""
-          fill
-          sizes="100vw"
-          loading="eager"
-          unoptimized
-          className="hidden object-cover object-bottom dark:block"
-        />
+        {mounted && (
+          <Image
+            key={domeSrc}
+            src={domeSrc}
+            alt=""
+            fill
+            sizes="100vw"
+            loading="lazy"
+            unoptimized
+            className="object-cover object-bottom"
+          />
+        )}
       </div>
     </footer>
   );
