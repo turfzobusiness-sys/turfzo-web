@@ -50,13 +50,13 @@ export default function RefundPolicyPage() {
                 <tbody className="divide-y divide-border-subtle">
                   <tr className="text-text-muted">
                     <td className="py-3.5 px-4 font-medium text-text-main">24+ hours before slot start</td>
-                    <td className="py-3.5 px-4 text-brand-lime font-bold">100% Refund</td>
-                    <td className="py-3.5 px-4 text-xs">Excludes convenience/PG fees</td>
+                    <td className="py-3.5 px-4 text-brand-text font-bold">100% Refund</td>
+                    <td className="py-3.5 px-4 text-xs">Excludes 5% platform service fee</td>
                   </tr>
                   <tr className="text-text-muted">
                     <td className="py-3.5 px-4 font-medium text-text-main">6 to 24 hours before slot start</td>
                     <td className="py-3.5 px-4 text-amber-500 font-bold">50% Refund</td>
-                    <td className="py-3.5 px-4 text-xs">Excludes convenience/PG fees</td>
+                    <td className="py-3.5 px-4 text-xs">Excludes 5% platform service fee</td>
                   </tr>
                   <tr className="text-text-muted">
                     <td className="py-3.5 px-4 font-medium text-text-main">Less than 6 hours before slot start</td>

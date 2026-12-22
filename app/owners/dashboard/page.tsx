@@ -26,6 +26,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
 import { convexClient } from "@/lib/convex";
+import { getErrorMessage } from "@/lib/errors";
 import { MockConvexHttpClient } from "@/lib/mock-convex";
 import type {
   OnboardingState,
@@ -345,8 +346,8 @@ export default function OwnerDashboardPage() {
   const [view, setView] = useState<OwnerView>("overview");
   const prevApproved = useRef<boolean | null>(null);
 
-  const isApproved =
-    Boolean(ownerData?.user?.is_approved) || venues.length > 0;
+  const isMockClient = convexClient instanceof MockConvexHttpClient;
+  const isApproved = Boolean(ownerData?.user?.is_approved);
   const rejectionReason = ownerData?.user?.rejection_reason ?? null;
   const primaryVenue = venues[0];
   const venueStatus = primaryVenue?.status ?? "pending";
@@ -354,16 +355,26 @@ export default function OwnerDashboardPage() {
     !isApproved && Boolean(rejectionReason || venueStatus === "rejected");
 
   const loadData = useCallback(async () => {
-    // If not authenticated or in preview mode, don't kick the user out to login;
-    // load the canonical owner mock data matching the Flutter app.
+    if (status === "error") {
+      setLoadError("Could not verify your session. Please sign in again.");
+      setLoading(false);
+      return;
+    }
+
     if (status === "unauthenticated" || !convexUser) {
-      setOwnerData(MOCK_OWNER_DATA);
-      setVenues(MOCK_VENUES);
-      setSummary(MOCK_SUMMARY);
-      setMonthly(MOCK_MONTHLY);
-      setPopularSlots(MOCK_POPULAR_SLOTS);
-      setRecent(MOCK_RECENT_TRANSACTIONS);
-      setTransactions(MOCK_RECENT_TRANSACTIONS); setTodayBookings(MOCK_TODAY_BOOKINGS);
+      if (isMockClient) {
+        setOwnerData(MOCK_OWNER_DATA);
+        setVenues(MOCK_VENUES);
+        setSummary(MOCK_SUMMARY);
+        setMonthly(MOCK_MONTHLY);
+        setPopularSlots(MOCK_POPULAR_SLOTS);
+        setRecent(MOCK_RECENT_TRANSACTIONS);
+        setTransactions(MOCK_RECENT_TRANSACTIONS);
+        setTodayBookings(MOCK_TODAY_BOOKINGS);
+        setLoading(false);
+        return;
+      }
+      router.replace("/owners/register?login=true");
       setLoading(false);
       return;
     }
@@ -397,28 +408,30 @@ export default function OwnerDashboardPage() {
           "auth:getOwnerProfile",
           {},
           token,
-        ).catch(() => null);
+        );
 
-        if (profileState && !profileState.profile?.onboarding_completed) {
+        if (!profileState) {
+          setLoadError("Partner profile could not be loaded. Please try again.");
+          return;
+        }
+
+        if (!profileState.profile?.onboarding_completed) {
           router.push("/owners/onboarding");
           return;
         }
 
-        setOwnerData(profileState ?? MOCK_OWNER_DATA);
+        setOwnerData(profileState);
 
         const ownerTurfs = await withAuthRetry<Turf[]>(
           "auth:getOwnerTurfs",
           {},
           token,
-        ).catch(() => []);
+        );
 
-        const finalTurfs =
-          ownerTurfs && ownerTurfs.length > 0 ? ownerTurfs : MOCK_VENUES;
-
-        const approvedNow =
-          Boolean(profileState?.user?.is_approved) || finalTurfs.length > 0;
+        const finalTurfs = ownerTurfs ?? [];
+        const approvedNow = Boolean(profileState.user?.is_approved);
         if (prevApproved.current === false && approvedNow) {
-          toast.success("Your application has been approved! 🎉", {
+          toast.success("Your application has been approved!", {
             description:
               "Your venue goes live after the listing check. Track everything from this dashboard.",
             duration: 8000,
@@ -429,8 +442,8 @@ export default function OwnerDashboardPage() {
         setVenues(finalTurfs);
 
         // Analytics snapshot is loaded in parallel
-        if (approvedNow) {
-          const ownerId = profileState?.user?._id || "user_mock_owner_1";
+        if (approvedNow && profileState.user?._id) {
+          const ownerId = profileState.user._id;
           const localDayStart = new Date();
           localDayStart.setHours(0, 0, 0, 0);
           const localDayEnd = new Date(localDayStart);
@@ -447,56 +460,51 @@ export default function OwnerDashboardPage() {
             token,
           )
             .then((snapshot) => {
-              if (
-                snapshot &&
-                snapshot.summary &&
-                snapshot.summary.totalEarnings > 0
-              ) {
+              if (snapshot && snapshot.summary) {
                 setSummary(snapshot.summary);
-                setMonthly(snapshot.monthlyEarnings);
-                setPopularSlots(snapshot.popularSlots);
-                setRecent(snapshot.recentTransactions);
-                setTransactions(snapshot.recentTransactions);
+                setMonthly(snapshot.monthlyEarnings ?? []);
+                setPopularSlots(snapshot.popularSlots ?? []);
+                setRecent(snapshot.recentTransactions ?? []);
+                setTransactions(snapshot.recentTransactions ?? []);
                 setTodayBookings(snapshot.todayBookings ?? []);
               } else {
-                setSummary(MOCK_SUMMARY);
-                setMonthly(MOCK_MONTHLY);
-                setPopularSlots(MOCK_POPULAR_SLOTS);
-                setRecent(MOCK_RECENT_TRANSACTIONS);
-                setTransactions(MOCK_RECENT_TRANSACTIONS); setTodayBookings(MOCK_TODAY_BOOKINGS);
+                setSummary(null);
+                setMonthly([]);
+                setPopularSlots([]);
+                setRecent([]);
+                setTransactions([]);
+                setTodayBookings([]);
               }
             })
-            .catch(() => {
-              setSummary(MOCK_SUMMARY);
-              setMonthly(MOCK_MONTHLY);
-              setPopularSlots(MOCK_POPULAR_SLOTS);
-              setRecent(MOCK_RECENT_TRANSACTIONS);
-              setTransactions(MOCK_RECENT_TRANSACTIONS); setTodayBookings(MOCK_TODAY_BOOKINGS);
+            .catch((snapshotErr) => {
+              console.error("Failed to load owner snapshot:", snapshotErr);
+              setSummary(null);
+              setMonthly([]);
+              setPopularSlots([]);
+              setRecent([]);
+              setTransactions([]);
+              setTodayBookings([]);
             });
         } else {
-          setSummary(MOCK_SUMMARY);
-          setMonthly(MOCK_MONTHLY);
-          setPopularSlots(MOCK_POPULAR_SLOTS);
-          setRecent(MOCK_RECENT_TRANSACTIONS);
-          setTransactions(MOCK_RECENT_TRANSACTIONS); setTodayBookings(MOCK_TODAY_BOOKINGS);
+          setSummary(null);
+          setMonthly([]);
+          setPopularSlots([]);
+          setRecent([]);
+          setTransactions([]);
+          setTodayBookings([]);
         }
 
         setLoadError(null);
       } catch (err) {
         console.error("Failed to load owner dashboard details:", err);
-        setOwnerData(MOCK_OWNER_DATA);
-        setVenues(MOCK_VENUES);
-        setSummary(MOCK_SUMMARY);
-        setMonthly(MOCK_MONTHLY);
-        setPopularSlots(MOCK_POPULAR_SLOTS);
-        setRecent(MOCK_RECENT_TRANSACTIONS);
-        setTransactions(MOCK_RECENT_TRANSACTIONS); setTodayBookings(MOCK_TODAY_BOOKINGS);
-        setLoadError(null);
+        setLoadError(
+          getErrorMessage(err, "Failed to load your partner dashboard. Please try again."),
+        );
       } finally {
         setLoading(false);
       }
     }
-  }, [status, convexUser, router, getFreshToken]);
+  }, [status, convexUser, router, getFreshToken, isMockClient]);
 
   const [reapplyLoading, setReapplyLoading] = useState(false);
 
@@ -520,7 +528,7 @@ export default function OwnerDashboardPage() {
       setTimeout(() => router.push("/owners/onboarding"), 1200);
     } catch (err) {
       console.error("Failed to reset application:", err);
-      toast.error("Could not reset your application. Please try again.");
+      toast.error(getErrorMessage(err, "Could not reset your application. Please try again."));
     } finally {
       setReapplyLoading(false);
     }
@@ -557,21 +565,13 @@ export default function OwnerDashboardPage() {
   // views through the in-repo fixture client instead of the network. The memo
   // keeps `createOwnerApi` / load effects stable across renders.
   const ownerId = ownerData?.user?._id ?? "";
-  // Fixtures can also arrive on the authenticated path: a failed profile or
-  // turf fetch falls back to the mock rows, and those ids are not valid
-  // Convex ids. Key the check off the ids actually passed to the queries.
-  const usingFixtures =
-    status !== "authenticated" ||
-    !convexUser ||
-    ownerId.includes("_mock_") ||
-    (venues.length > 0 && venues.every((v) => v._id.includes("_mock_")));
   const apiCtx: OwnerApiCtx = useMemo(
     () => ({
       token: undefined,
       refresher: () => getFreshToken().catch(() => undefined),
-      client: usingFixtures ? new MockConvexHttpClient() : undefined,
+      client: isMockClient ? new MockConvexHttpClient() : undefined,
     }),
-    [usingFixtures, getFreshToken],
+    [isMockClient, getFreshToken],
   );
 
   if (status === "initial" || status === "loading" || loading) {
@@ -580,6 +580,17 @@ export default function OwnerDashboardPage() {
         <Loader2 className="h-8 w-8 animate-spin text-brand-lime" />
         <span className="font-sans text-sm text-text-muted">
           Loading partner hub...
+        </span>
+      </div>
+    );
+  }
+
+  if (!isMockClient && (status === "unauthenticated" || (!convexUser && !loadError))) {
+    return (
+      <div className="min-h-screen bg-bg flex flex-col items-center justify-center gap-3">
+        <Loader2 className="h-8 w-8 animate-spin text-brand-lime" />
+        <span className="font-sans text-sm text-text-muted">
+          Redirecting to partner sign-in...
         </span>
       </div>
     );
@@ -636,7 +647,7 @@ export default function OwnerDashboardPage() {
           iconClass: "text-brand-lime",
           bgClass: "bg-brand-lime/10 border-brand-lime/20",
           title: "Account Approved — Venue Listing in Review",
-          desc: "Your partner account is approved. Your venue listing still needs a final Turfzo listing check before it appears in search. You can already manage pricing and availability from the Turfzo app.",
+          desc: "Your partner account is approved. Your venue listing still needs a final Turfzo listing check before it appears in search. You can already manage pricing and availability from this Partner Hub.",
           badgeText: "Listing in Review",
           badgeClass: "bg-amber-400/10 border-amber-400/20 text-amber-400",
         };
@@ -646,7 +657,7 @@ export default function OwnerDashboardPage() {
         iconClass: "text-brand-lime",
         bgClass: "bg-brand-lime/10 border-brand-lime/20",
         title: "Application Approved & Live",
-        desc: "Congratulations! Your venue is live on Turfzo. Manage your turf, bookings, pricing, and payouts from the Turfzo app.",
+        desc: "Congratulations! Your venue is live on Turfzo. Manage your turf, bookings, pricing, and payouts right from this Partner Hub.",
         badgeText: "Active & Live",
         badgeClass: "bg-brand-lime/15 border-brand-lime/30 text-brand-text",
       };
@@ -756,8 +767,8 @@ export default function OwnerDashboardPage() {
             <div className="text-xs font-sans text-text-muted flex items-center gap-1.5">
               <Smartphone className="h-4 w-4 text-brand-lime" />
               <span>
-                Full management (slots, pricing, bookings) lives in the Turfzo
-                app.
+                Manage slots, pricing, bookings, and payouts right here in your
+                Partner Hub.
               </span>
             </div>
           </div>

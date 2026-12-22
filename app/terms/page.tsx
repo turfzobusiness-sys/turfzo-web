@@ -64,7 +64,7 @@ export default function TermsPage() {
             <ul>
               <li>Prices are inclusive of applicable Goods and Services Tax (GST) as designated by the Partner.</li>
               <li>Online payments are processed securely through our RBI-authorized third-party payment gateway, Cashfree.</li>
-              <li>You agree to pay all charges incurred by your account, including any booking convenience fees or processing fees charged by Turfzo, which will be clearly shown at the checkout screen.</li>
+              <li>You agree to pay all charges incurred by your account, including the transparent 5% Turfzo platform service fee clearly shown on the checkout screen before confirmation.</li>
               <li>A booking is officially confirmed only after Turfzo receives successful payment authorization from the payment gateway and issues a booking confirmation code.</li>
             </ul>
           </Section>
@@ -74,8 +74,8 @@ export default function TermsPage() {
               We implement a structured, automated cancellation window to balance User flexibility with Partner venue utilization. Unless specified otherwise on a particular venue&apos;s details page, the default policy is:
             </p>
             <ul>
-              <li><strong>24+ hours prior to slot start time:</strong> Full (100%) refund of the booking amount, minus any non-refundable convenience/payment gateway fees.</li>
-              <li><strong>6 to 24 hours prior to slot start time:</strong> Fifty percent (50%) refund of the booking amount.</li>
+              <li><strong>24+ hours prior to slot start time:</strong> Full (100%) refund of the base slot amount (the 5% platform service fee is non-refundable).</li>
+              <li><strong>6 to 24 hours prior to slot start time:</strong> Fifty percent (50%) refund of the base slot amount (the 5% platform service fee is non-refundable).</li>
               <li><strong>Less than 6 hours prior to slot start time:</strong> No refund is applicable.</li>
               <li><strong>Force Majeure & Inclement Weather:</strong> Partners are responsible for declaring playability due to rain or power outages. If a Partner cancels a slot due to unplayability or technical issues, the User will receive a full refund.</li>
             </ul>

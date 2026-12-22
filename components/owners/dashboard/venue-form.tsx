@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Loader2, X } from "lucide-react";
 import { toast } from "sonner";
 import type { Turf } from "@/lib/types";
+import { getErrorMessage } from "@/lib/errors";
 import { createOwnerApi, type OwnerApiCtx } from "@/lib/owner-api";
 import { Field } from "./ui";
 
@@ -80,8 +81,9 @@ export function VenueFormDialog({
     if (!Number.isFinite(priceValue) || priceValue <= 0) {
       return toast.error("Price per hour must be greater than zero.");
     }
-    if (openTime >= closeTime) {
-      return toast.error("Closing time must be after opening time.");
+    const timeRe = /^([01]\d|2[0-3]):([0-5]\d)$/;
+    if (!timeRe.test(openTime) || !timeRe.test(closeTime)) {
+      return toast.error("Operating hours must use 24-hour HH:MM format (e.g. 06:00).");
     }
 
     const payload = {
@@ -124,9 +126,7 @@ export function VenueFormDialog({
       onSaved();
       onClose();
     } catch (err) {
-      toast.error(
-        err instanceof Error ? err.message : "Could not save the venue.",
-      );
+      toast.error(getErrorMessage(err, "Could not save the venue."));
     } finally {
       setSaving(false);
     }
@@ -323,7 +323,7 @@ export function VenueFormDialog({
           <button
             onClick={() => void handleSave()}
             disabled={saving}
-            className="inline-flex items-center gap-2 rounded-md bg-brand-lime px-5 py-2 text-sm font-bold text-black transition-colors hover:bg-brand-lime-hover disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-md bg-brand-lime px-5 py-2 text-sm font-bold text-white dark:text-black transition-colors hover:bg-brand-lime-hover disabled:opacity-50"
           >
             {saving && <Loader2 className="h-4 w-4 animate-spin" />}
             {editing ? "Save changes" : "Create venue"}

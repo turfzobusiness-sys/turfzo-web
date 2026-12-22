@@ -11,6 +11,8 @@
 import React, { useEffect, useState } from "react";
 import { ChevronDown, Megaphone, Plus, Trophy } from "lucide-react";
 import { toast } from "sonner";
+import { getErrorMessage } from "@/lib/errors";
+import { MockConvexHttpClient } from "@/lib/mock-convex";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -140,6 +142,7 @@ export default function TournamentsView({
   apiCtx: OwnerApiCtx;
 }) {
   const api = createOwnerApi(apiCtx);
+  const isMockApi = apiCtx.client instanceof MockConvexHttpClient;
   const [tournaments, setTournaments] = useState<OwnerTournament[] | null>(null);
   const [ownerTurfs, setOwnerTurfs] = useState<{ _id: string; name: string; city?: string }[]>([]);
   const [showForm, setShowForm] = useState(false);
@@ -166,7 +169,12 @@ export default function TournamentsView({
       } catch (err) {
         if (!cancelled) {
           console.error("Tournaments load failed:", err);
-          setTournaments(FALLBACK_TOURNAMENTS);
+          if (isMockApi) {
+            setTournaments(FALLBACK_TOURNAMENTS);
+          } else {
+            setTournaments([]);
+            toast.error(getErrorMessage(err, "Could not load tournaments."));
+          }
         }
       }
       try {
@@ -185,7 +193,7 @@ export default function TournamentsView({
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ownerId]);
+  }, [ownerId, isMockApi]);
 
   const create = async () => {
     const entryFee = Number(form.entryFee || 0);

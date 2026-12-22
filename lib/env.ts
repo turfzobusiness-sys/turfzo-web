@@ -176,10 +176,9 @@ export function getConvexEnvironment(): "dev" | "prod" | "unknown" {
 
   const url = readEnv("NEXT_PUBLIC_CONVEX_DEPLOYMENT_URL");
   if (!url) return "unknown";
-  // `*.convex.site` hosts HTTP actions and is only present on dev
-  // deployments; treat it as a dev signal. A bare `*.convex.cloud` URL
-  // is ambiguous, so we don't claim "prod" from it.
-  if (url.includes(".convex.site")) return "dev";
+  // Both dev and prod/staging deployments expose `.convex.site` (HTTP actions)
+  // and `.convex.cloud`, so infer dev only from the known dev deployment slug.
+  if (url.includes("woozy-husky-516")) return "dev";
   return "unknown";
 }
 

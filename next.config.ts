@@ -60,9 +60,9 @@ const csp = [
   `script-src ${scriptSrc}`,
   "frame-src 'self' https://challenges.cloudflare.com https://api.cashfree.com https://sandbox.cashfree.com https://*.cashfree.com https://*.firebaseapp.com https://*.firebaseauth.com",
   `connect-src 'self' https://challenges.cloudflare.com https://*.cashfree.com https://api.cashfree.com https://sandbox.cashfree.com https://*.convex.cloud https://*.convex.site wss://*.convex.cloud https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebaseapp.com https://*.firebaseauth.com https://*.datadoghq.com https://browser-intake-us5-datadoghq.com ${posthogOrigin}`,
-  // Scoped to self + the known Convex deployments' storage/API
-  // hosts plus the marketing image CDNs in remotePatterns below — no
-  // blanket https: (that would let any third-party host track pixels).
+  // Scoped to self + the known Convex deployments' storage/API hosts plus
+  // Google avatars — no blanket https: (that would let any third-party host
+  // track pixels).
   // Mirrors images.remotePatterns below — keep the two lists identical.
   // lh3.googleusercontent.com serves Google sign-in avatars (Firebase
   // photoURL), which were blocked, so every Google account rendered a broken
@@ -88,7 +88,7 @@ const nextConfig: NextConfig = {
     // Scoped to the known Convex deployments (PROD dependable-donkey-330,
     // STAGING healthy-panther-67, DEV woozy-husky-516), both API host (.cloud)
     // and storage host (.site — turf image_url values resolve to storage URLs),
-    // the marketing stock CDNs, and Google's avatar host. No wildcards.
+    // and Google's avatar host. No wildcards.
     //
     // The backend's assertSafeHttpUrl accepts any http(s) image URL, so an
     // owner-typed host outside this list would 400 through the optimizer. The

@@ -11,6 +11,8 @@
 import React, { useEffect, useState } from "react";
 import { Settings2, Save } from "lucide-react";
 import { toast } from "sonner";
+import { getErrorMessage } from "@/lib/errors";
+import { MockConvexHttpClient } from "@/lib/mock-convex";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
@@ -68,7 +70,9 @@ export default function SettingsView({
   apiCtx: OwnerApiCtx;
 }) {
   const api = createOwnerApi(apiCtx);
+  const isMockApi = apiCtx.client instanceof MockConvexHttpClient;
   const [settings, setSettings] = useState<OwnerSettings | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [draft, setDraft] = useState<Partial<OwnerSettings>>({});
   const [saving, setSaving] = useState(false);
 
@@ -77,11 +81,18 @@ export default function SettingsView({
     (async () => {
       try {
         const s = await api.settings(ownerId);
-        if (!cancelled) setSettings(s);
+        if (!cancelled) {
+          setSettings(s);
+          setLoadError(null);
+        }
       } catch (err) {
         if (!cancelled) {
           console.error("Settings load failed:", err);
-          setSettings(FALLBACK_SETTINGS);
+          if (isMockApi) {
+            setSettings(FALLBACK_SETTINGS);
+          } else {
+            setLoadError(getErrorMessage(err, "Could not load your settings."));
+          }
         }
       }
     })();
@@ -89,7 +100,7 @@ export default function SettingsView({
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ownerId]);
+  }, [ownerId, isMockApi]);
 
   const save = async () => {
     setSaving(true);
@@ -101,13 +112,19 @@ export default function SettingsView({
       toast.success("Settings saved");
     } catch (err) {
       console.error("Settings save failed:", err);
-      toast.error(
-        err instanceof Error ? err.message : "Could not save settings.",
-      );
+      toast.error(getErrorMessage(err, "Could not save settings."));
     } finally {
       setSaving(false);
     }
   };
+
+  if (loadError) {
+    return (
+      <Panel>
+        <p className="text-sm text-error">{loadError}</p>
+      </Panel>
+    );
+  }
 
   if (!settings) {
     return (

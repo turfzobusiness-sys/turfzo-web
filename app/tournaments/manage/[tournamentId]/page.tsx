@@ -223,6 +223,31 @@ export default function ManageTournamentPage() {
     }
   };
 
+  if (status === "error" || (status === "authenticated" && !convexUser)) {
+    return (
+      <div className="min-h-screen bg-bg flex flex-col">
+        <Header />
+        <main className="flex-grow flex items-center justify-center p-4 pt-24">
+          <div className="max-w-md w-full bg-surface border border-border-default rounded-md p-8 shadow-card-shadow text-center space-y-4">
+            <h1 className="font-sans text-xl font-extrabold text-text-main">
+              Could not verify your session
+            </h1>
+            <p className="text-text-muted text-sm">
+              Please sign in again to manage this tournament.
+            </p>
+            <Link
+              href="/auth/login"
+              className="w-full inline-flex items-center justify-center gap-2 rounded-md text-sm font-semibold h-10 px-4 py-2 bg-brand-lime text-white dark:text-black hover:bg-brand-lime-hover"
+            >
+              Sign in again
+            </Link>
+          </div>
+        </main>
+        <Footer />
+      </div>
+    );
+  }
+
   if (status === "unauthenticated" || (status !== "authenticated" && loading)) {
     return (
       <div className="min-h-screen bg-bg flex flex-col items-center justify-center p-4">
@@ -241,7 +266,7 @@ export default function ManageTournamentPage() {
         <main className="flex-grow flex items-center justify-center p-4 pt-24">
           <div className="max-w-md w-full bg-surface border border-border-default rounded-md p-8 shadow-card-shadow text-center">
             <div className="w-12 h-12 mx-auto rounded-full bg-brand-lime/15 flex items-center justify-center mb-3">
-              <ShieldCheck className="w-6 h-6 text-brand-lime" />
+              <ShieldCheck className="w-6 h-6 text-brand-text" />
             </div>
             <h1 className="font-sans text-xl font-extrabold text-text-main mb-2">
               Verify your mobile number first
@@ -249,12 +274,12 @@ export default function ManageTournamentPage() {
             <p className="text-text-muted text-sm mb-6">
               A verified mobile number is required to manage tournaments.
             </p>
-            <a
+            <Link
               href="/auth/verify-phone"
-              className="w-full inline-flex items-center justify-center gap-2 rounded-md text-sm font-semibold h-10 px-4 py-2 bg-brand-lime text-white hover:bg-brand-lime-hover"
+              className="w-full inline-flex items-center justify-center gap-2 rounded-md text-sm font-semibold h-10 px-4 py-2 bg-brand-lime text-white dark:text-black hover:bg-brand-lime-hover"
             >
               Verify my mobile number
-            </a>
+            </Link>
           </div>
         </main>
         <Footer />

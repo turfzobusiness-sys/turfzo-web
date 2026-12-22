@@ -9,6 +9,8 @@
 import React, { useEffect, useState } from "react";
 import { Plus, Ticket, Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import { getErrorMessage } from "@/lib/errors";
+import { MockConvexHttpClient } from "@/lib/mock-convex";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -116,6 +118,7 @@ export default function PromotionsView({
   apiCtx: OwnerApiCtx;
 }) {
   const api = createOwnerApi(apiCtx);
+  const isMockApi = apiCtx.client instanceof MockConvexHttpClient;
   const [promos, setPromos] = useState<Promotion[] | null>(null);
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
@@ -130,7 +133,12 @@ export default function PromotionsView({
       } catch (err) {
         if (!cancelled) {
           console.error("Promotions load failed:", err);
-          setPromos(FALLBACK_PROMOTIONS);
+          if (isMockApi) {
+            setPromos(FALLBACK_PROMOTIONS);
+          } else {
+            setPromos([]);
+            toast.error(getErrorMessage(err, "Could not load promotions."));
+          }
         }
       }
     })();
@@ -138,7 +146,7 @@ export default function PromotionsView({
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ownerId]);
+  }, [ownerId, isMockApi]);
 
   const create = async () => {
     const value = Number(form.discountValue);

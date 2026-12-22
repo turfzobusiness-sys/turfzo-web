@@ -1,4 +1,4 @@
-import { AppError, classifyError } from "./errors";
+import { AppError, ConvexTransportError, classifyError } from "./errors";
 import { MockConvexHttpClient } from "./mock-convex";
 
 const DEPLOYMENT_URL = process.env.NEXT_PUBLIC_CONVEX_DEPLOYMENT_URL;
@@ -213,11 +213,15 @@ export class ConvexHttpClient {
     }
 
     if (!res.ok) {
+      const errorData = payload?.errorData as Record<string, unknown> | undefined;
       const rawMessage =
+        (typeof errorData?.message === "string" ? errorData.message : undefined) ??
         (payload?.errorMessage as string) ??
         (payload?.message as string) ??
         "";
-      const code = payload?.code as string | undefined;
+      const code =
+        (typeof errorData?.code === "string" ? errorData.code : undefined) ??
+        (payload?.code as string | undefined);
 
       // Log the full error for engineering (Sentry, console, etc.)
       if (process.env.NODE_ENV !== "production") {
@@ -257,15 +261,20 @@ export class ConvexHttpClient {
       }
 
       // For other errors, classify the message
-      throw classifyError(new Error(rawMessage));
+      throw classifyError(new ConvexTransportError(rawMessage, code));
     }
 
     if (payload?.status !== "success") {
+      const errorData = payload?.errorData as Record<string, unknown> | undefined;
       const rawMessage =
+        (typeof errorData?.message === "string" ? errorData.message : undefined) ??
         (payload?.errorMessage as string) ??
         "";
+      const code =
+        (typeof errorData?.code === "string" ? errorData.code : undefined) ??
+        (payload?.code as string | undefined);
       console.error("[Convex Error]", path, `request ${requestId}`, rawMessage);
-      throw classifyError(new Error(rawMessage));
+      throw classifyError(new ConvexTransportError(rawMessage, code));
     }
 
     return payload.value as T;

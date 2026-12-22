@@ -227,10 +227,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     role: string;
     displayName?: string;
   }>({ role: "player" });
+  const authOpInFlightRef = useRef(false);
+  const recaptchaVerifierRef = useRef<RecaptchaVerifier | null>(null);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
       if (firebaseUser) {
+        if (authOpInFlightRef.current) return;
         setState((prev) => ({ ...prev, status: "loading" }));
         const convexUser = await syncConvexUser(firebaseUser);
         // The session may have changed (or been signed out) while the sync
@@ -304,6 +307,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     city?: string;
   }) => {
     setState((prev) => ({ ...prev, status: "loading", error: null }));
+    authOpInFlightRef.current = true;
     try {
       const cred = await createUserWithEmailAndPassword(
         auth,
@@ -325,18 +329,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         },
         token,
       );
-      if (!syncResult?.success) {
+      if (!syncResult?.success || !syncResult.user) {
         const message =
           syncResult?.error ?? "Account setup failed. Please try again.";
         throw new AppError("ACCOUNT_SETUP_FAILED", message, {
           severity: "warning",
         });
       }
-      const convexUser = await syncConvexUser(cred.user);
+      if (auth.currentUser?.uid === cred.user.uid) {
+        convexClient.authToken = token;
+      }
       setState({
         status: "authenticated",
         firebaseUser: cred.user,
-        convexUser,
+        convexUser: syncResult.user,
         error: null,
       });
     } catch (err: unknown) {
@@ -347,14 +353,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         error: appError.message,
       }));
       throw appError;
+    } finally {
+      authOpInFlightRef.current = false;
     }
   };
 
   const signIn = async (email: string, password: string) => {
     setState((prev) => ({ ...prev, status: "loading", error: null }));
+    authOpInFlightRef.current = true;
     try {
       const cred = await signInWithEmailAndPassword(auth, email, password);
       const convexUser = await syncConvexUser(cred.user);
+      if (!convexUser) {
+        throw new AppError(
+          "PROFILE_LOAD_FAILED",
+          "We couldn't load your Turfzo profile. Please sign in again.",
+          { severity: "warning" },
+        );
+      }
       setState({
         status: "authenticated",
         firebaseUser: cred.user,
@@ -369,15 +385,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         error: appError.message,
       }));
       throw appError;
+    } finally {
+      authOpInFlightRef.current = false;
     }
   };
 
   const signInWithGoogle = async (role?: string) => {
     setState((prev) => ({ ...prev, status: "loading", error: null }));
+    authOpInFlightRef.current = true;
     try {
       const provider = new GoogleAuthProvider();
       const cred = await signInWithPopup(auth, provider);
       const convexUser = await syncConvexUser(cred.user, role);
+      if (!convexUser) {
+        throw new AppError(
+          "PROFILE_LOAD_FAILED",
+          "We couldn't load your Turfzo profile. Please sign in again.",
+          { severity: "warning" },
+        );
+      }
       setState({
         status: "authenticated",
         firebaseUser: cred.user,
@@ -392,6 +418,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         error: appError.message,
       }));
       throw appError;
+    } finally {
+      authOpInFlightRef.current = false;
     }
   };
 
@@ -502,15 +530,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // reCAPTCHA is required by Firebase phone auth on the web. The
       // container is appended lazily so it works inside the auth modal.
       const recaptchaId = "recaptcha-container";
+      if (recaptchaVerifierRef.current) {
+        try {
+          recaptchaVerifierRef.current.clear();
+        } catch {
+          // ignore
+        }
+        recaptchaVerifierRef.current = null;
+      }
       let container = document.getElementById(recaptchaId);
       if (!container) {
         container = document.createElement("div");
         container.id = recaptchaId;
         document.body.appendChild(container);
+      } else {
+        container.innerHTML = "";
       }
       const appVerifier = new RecaptchaVerifier(auth, container, {
         size: "invisible",
       });
+      recaptchaVerifierRef.current = appVerifier;
       const confirmationResult = await signInWithPhoneNumber(
         auth,
         normalized,
@@ -524,6 +563,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // Still loading — the OTP step will finish the sign-up.
       setState((prev) => ({ ...prev, status: "unauthenticated", error: null }));
     } catch (err: unknown) {
+      if (recaptchaVerifierRef.current) {
+        try {
+          recaptchaVerifierRef.current.clear();
+        } catch {
+          // ignore
+        }
+        recaptchaVerifierRef.current = null;
+      }
       const appError = classifyError(err);
       setState((prev) => ({ ...prev, status: "unauthenticated", error: appError.message }));
       throw appError;
@@ -542,10 +589,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       throw err;
     }
     setState((prev) => ({ ...prev, status: "loading", error: null }));
+    authOpInFlightRef.current = true;
     try {
       const userCredential = await confirmationResult.confirm(code);
       const firebaseUser = userCredential.user;
       pendingPhoneSignupRef.current = null;
+      if (recaptchaVerifierRef.current) {
+        try {
+          recaptchaVerifierRef.current.clear();
+        } catch {
+          // ignore
+        }
+        recaptchaVerifierRef.current = null;
+      }
 
       // Create the Convex profile bound to this Firebase identity. The
       // phone number is verified server-side from the Firebase ID token's
@@ -565,7 +621,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         },
         token,
       );
-      if (!result.success) {
+      if (!result.success || !result.user) {
         throw new AppError(
           "ACCOUNT_SETUP_FAILED",
           result.error ?? "Account setup failed. Please try again.",
@@ -576,19 +632,29 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setState({
         status: "authenticated",
         firebaseUser,
-        convexUser: result.user ?? null,
+        convexUser: result.user,
         error: null,
       });
     } catch (err: unknown) {
       const appError = classifyError(err);
       setState((prev) => ({ ...prev, status: "unauthenticated", error: appError.message }));
       throw appError;
+    } finally {
+      authOpInFlightRef.current = false;
     }
   };
 
   const signOut = async () => {
     pendingLinkedPhoneRef.current = null;
     pendingPhoneSignupRef.current = null;
+    if (recaptchaVerifierRef.current) {
+      try {
+        recaptchaVerifierRef.current.clear();
+      } catch {
+        // ignore
+      }
+      recaptchaVerifierRef.current = null;
+    }
     // Unregister this device so pushes for this account stop after handoff.
     try {
       const { disableWebPush } = await import("./push");

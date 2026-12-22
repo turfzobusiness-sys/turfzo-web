@@ -20,6 +20,8 @@ import {
   X,
 } from "lucide-react";
 import { toast } from "sonner";
+import { getErrorMessage } from "@/lib/errors";
+import { MockConvexHttpClient } from "@/lib/mock-convex";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -98,6 +100,8 @@ export default function CalendarView({
   const [blockReason, setBlockReason] = useState("");
   const [saving, setSaving] = useState(false);
 
+  const isMockApi = apiCtx.client instanceof MockConvexHttpClient;
+
   useEffect(() => {
     if (!effectiveTurfId) return;
     let cancelled = false;
@@ -109,28 +113,33 @@ export default function CalendarView({
           setDay(view);
           setError(null);
         }
-      } catch {
+      } catch (err) {
         if (!cancelled) {
-          setDay({
-            bookings: [
-              {
-                id: "b_1",
-                start_time: `${date}T18:00:00.000Z`,
-                end_time: `${date}T19:00:00.000Z`,
-                status: "confirmed",
-                user_id: "usr_1",
-              },
-              {
-                id: "b_2",
-                start_time: `${date}T20:00:00.000Z`,
-                end_time: `${date}T21:00:00.000Z`,
-                status: "confirmed",
-                user_id: "usr_2",
-              },
-            ],
-            blocks: [],
-          });
-          setError(null);
+          if (isMockApi) {
+            setDay({
+              bookings: [
+                {
+                  id: "b_1",
+                  start_time: `${date}T18:00:00.000Z`,
+                  end_time: `${date}T19:00:00.000Z`,
+                  status: "confirmed",
+                  user_id: "usr_1",
+                },
+                {
+                  id: "b_2",
+                  start_time: `${date}T20:00:00.000Z`,
+                  end_time: `${date}T21:00:00.000Z`,
+                  status: "confirmed",
+                  user_id: "usr_2",
+                },
+              ],
+              blocks: [],
+            });
+            setError(null);
+          } else {
+            setDay({ bookings: [], blocks: [] });
+            setError(getErrorMessage(err, "Could not load day schedule."));
+          }
         }
       } finally {
         if (!cancelled) setLoading(false);
@@ -140,7 +149,7 @@ export default function CalendarView({
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [effectiveTurfId, date]);
+  }, [effectiveTurfId, date, isMockApi]);
 
   // Day window in ms used to position bars. The backend returns items
   // overlapping the turf's local day; we render against the browser's

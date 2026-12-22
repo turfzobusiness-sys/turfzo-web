@@ -88,6 +88,27 @@ export default function OnboardingPage() {
     );
   }
 
+  if (status === "error" || !convexUser) {
+    return (
+      <main className="min-h-screen bg-bg flex items-center justify-center p-6">
+        <div className="max-w-md w-full bg-surface border border-border-default rounded-[16px] p-6 md:p-8 text-center space-y-4">
+          <h2 className="font-sans text-xl font-bold text-text-main">
+            Could not verify your session
+          </h2>
+          <p className="font-sans text-sm text-text-muted">
+            Please sign in again before continuing partner onboarding.
+          </p>
+          <Button
+            onClick={() => router.push("/owners/register?login=true")}
+            className="w-full bg-brand-btn-bg text-white hover:bg-brand-btn-bg-hover font-semibold"
+          >
+            Sign in again
+          </Button>
+        </div>
+      </main>
+    );
+  }
+
   // Check if player role and needs to upgrade
   if (convexUser?.role === "player") {
     return (

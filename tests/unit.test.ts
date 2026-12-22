@@ -3,6 +3,7 @@
 // so they can be unit tested without a database.
 
 import { describe, it, expect } from "vitest";
+import { ConvexTransportError, classifyError, getErrorMessage } from "@/lib/errors";
 
 type RefundStatus = "pending" | "refunded" | "paid";
 
@@ -185,5 +186,46 @@ describe("validateContactInput", () => {
 
   it("accepts submissions without a subject", () => {
     expect(validateContactInput("Akram", "a@b.co", "1234567890")).toBeNull();
+  });
+});
+
+describe("classifyError for ConvexTransportError", () => {
+  it("classifies 'Authentication required' as CONVEX_UNAUTHORIZED for token retry", () => {
+    const err = classifyError(
+      new ConvexTransportError("Authentication required. Please sign in."),
+    );
+    expect(err.code).toBe("CONVEX_UNAUTHORIZED");
+  });
+
+  it("extracts safe domain messages from Convex stack-wrapped errors", () => {
+    const raw =
+      "[CONVEX M(bookings:reschedule)] [Request ID: req123] Server Error\nUncaught Error: Bookings must start and end on the hour (e.g. 10:00-12:00).\n    at handler (../convex/bookings_domain.ts:47:11)\nCalled by client";
+    const err = classifyError(new ConvexTransportError(raw));
+    expect(err.code).toBe("CONVEX_VALIDATION");
+    expect(getErrorMessage(err)).toBe(
+      "Bookings must start and end on the hour (e.g. 10:00-12:00).",
+    );
+  });
+
+  it("sanitizes unexpected runtime errors without exposing internals", () => {
+    const err = classifyError(
+      new ConvexTransportError("TypeError: Cannot read properties of undefined (reading 'id')"),
+    );
+    expect(err.code).toBe("CONVEX_ERROR");
+    expect(err.message).toBe("Something went wrong. Please try again.");
+  });
+});
+
+describe("venue timezone reschedule conversion", () => {
+  it("builds whole-hour IST instants that shift to :00 in +330 offset", () => {
+    const offsetMinutes = 330;
+    const startMs = Date.UTC(2026, 6, 15, 18, 0, 0) - offsetMinutes * 60_000;
+    const endMs = startMs + 3_600_000;
+    expect(new Date(startMs).toISOString()).toBe("2026-07-15T12:30:00.000Z");
+    expect(new Date(endMs).toISOString()).toBe("2026-07-15T13:30:00.000Z");
+    const shifted = new Date(startMs + offsetMinutes * 60_000);
+    expect(shifted.toISOString().slice(0, 10)).toBe("2026-07-15");
+    expect(shifted.getUTCHours()).toBe(18);
+    expect(shifted.getUTCMinutes()).toBe(0);
   });
 });

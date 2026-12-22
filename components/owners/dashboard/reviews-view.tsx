@@ -9,6 +9,8 @@
 import React, { useEffect, useState } from "react";
 import { MessageSquare, Send, Star } from "lucide-react";
 import { toast } from "sonner";
+import { getErrorMessage } from "@/lib/errors";
+import { MockConvexHttpClient } from "@/lib/mock-convex";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -93,6 +95,7 @@ export default function ReviewsView({
   apiCtx: OwnerApiCtx;
 }) {
   const api = createOwnerApi(apiCtx);
+  const isMockApi = apiCtx.client instanceof MockConvexHttpClient;
   const [reviews, setReviews] = useState<OwnerReview[] | null>(null);
   const [turfFilter, setTurfFilter] = useState<string>("all");
   const [replyDrafts, setReplyDrafts] = useState<Record<string, string>>({});
@@ -104,7 +107,7 @@ export default function ReviewsView({
     (async () => {
       try {
         const results = await Promise.all(
-          venues.map((v) => api.reviewsForTurf(v._id).catch(() => [] as OwnerReview[])),
+          venues.map((v) => api.reviewsForTurf(v._id)),
         );
         if (cancelled) return;
         const withTurf: OwnerReview[] = [];
@@ -115,10 +118,15 @@ export default function ReviewsView({
           (a, b) =>
             new Date(b.created_at).getTime() - new Date(a.created_at).getTime(),
         );
-        setReviews(withTurf.length > 0 ? withTurf : FALLBACK_REVIEWS);
-      } catch {
+        setReviews(withTurf.length > 0 ? withTurf : isMockApi ? FALLBACK_REVIEWS : []);
+      } catch (err) {
         if (!cancelled) {
-          setReviews(FALLBACK_REVIEWS);
+          if (isMockApi) {
+            setReviews(FALLBACK_REVIEWS);
+          } else {
+            setReviews([]);
+            toast.error(getErrorMessage(err, "Could not load reviews."));
+          }
         }
       }
     })();
@@ -126,7 +134,7 @@ export default function ReviewsView({
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ownerId, venues]);
+  }, [ownerId, venues, isMockApi]);
 
   const turfNameById = new Map(venues.map((v) => [v._id, v.name]));
 

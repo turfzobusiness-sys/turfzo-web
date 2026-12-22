@@ -48,6 +48,7 @@ const CITY_STATE_MAP: Record<string, string> = {
   "Kolkata": "West Bengal",
   "Pune": "Maharashtra",
   "Ahmedabad": "Gujarat",
+  "Aurangabad": "Maharashtra",
   "CSN (Aurangabad)": "Maharashtra",
 };
 
@@ -66,8 +67,10 @@ export function StepVenueSetup({ initialData, onNext, onBack, loading }: StepVen
   const [description, setDescription] = useState(initialData.description || "");
   const [address, setAddress] = useState(initialData.address || "");
   
-  // Resolve initial city selection
-  const initialCityValue = initialData.city?.trim() || "";
+  // Resolve initial city selection (normalize legacy "CSN (Aurangabad)" draft label to query "Aurangabad")
+  const rawInitialCity = initialData.city?.trim() || "";
+  const initialCityValue =
+    rawInitialCity === "CSN (Aurangabad)" ? "Aurangabad" : rawInitialCity;
   const isInitialLaunchCity = Boolean(initialCityValue && CITY_STATE_MAP[initialCityValue]);
   const [cityChoice, setCityChoice] = useState(
     isInitialLaunchCity ? initialCityValue : (initialCityValue ? "Other" : "Bangalore")
@@ -237,7 +240,7 @@ export function StepVenueSetup({ initialData, onNext, onBack, loading }: StepVen
               className="w-full rounded-[8px] border border-border-default bg-elevated py-2.5 px-4 font-sans text-sm text-text-main hover:border-border-strong focus:border-brand-lime focus:bg-surface focus:outline-none focus:ring-2 focus:ring-brand-lime/10 transition-all duration-200 cursor-pointer"
             >
               {LAUNCH_CITIES.map((c) => (
-                <option key={c.label} value={c.label} className="bg-bg text-text-main">
+                <option key={c.query} value={c.query} className="bg-bg text-text-main">
                   {c.label}
                 </option>
               ))}

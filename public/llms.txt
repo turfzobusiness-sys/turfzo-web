@@ -16,7 +16,7 @@
 
 ## Facility Owner Platform (Web Console + Android App)
 - **₹0 listing fee**, **₹0 monthly subscription**, **95% payout** on completed online bookings & paid tournament entries, and **₹0 commission on offline/cash walk-ins**.
-- **9:16 (1080×1920) Story Slot Posters** generated directly from real-time free slots with shareable deep links (`https://turfzo.app/explore?turfId=...`).
+- **9:16 (1080×1920) Story Slot Posters** generated directly from real-time free slots with shareable deep links (`https://turfzo.app/venues/<id>`).
 - Overnight & **24-hour continuous operating schedules**, dynamic time-of-day / day-of-week pricing rules, and **multi-turf bulk blocking** for tournaments or maintenance.
 - **6-tier customer CRM segmentation**, booking/revenue trend forecasts, automated reminders, and promo campaign tools.
 

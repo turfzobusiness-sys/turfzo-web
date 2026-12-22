@@ -7,7 +7,12 @@ import { Header } from "@/components/ui/header-2";
 import Footer from "@/components/Footer";
 import { BreadcrumbListSchema, SportsActivityLocationSchema } from "@/lib/schema";
 import { convexClient } from "@/lib/convex";
-import { VENUE_PAGES_INDEXABLE, buildOpenGraph, isTestVenue } from "@/lib/seo";
+import {
+  VENUE_PAGES_INDEXABLE,
+  buildOpenGraph,
+  isTestVenue,
+  normalizeCityToSlug,
+} from "@/lib/seo";
 import { FavoriteButton } from "@/components/ui/favorite-button";
 import type { Turf } from "@/lib/types";
 import { getLocalTurfImage } from "@/lib/turf-images";
@@ -105,12 +110,14 @@ export default async function VenuePage({ params, searchParams }: Props) {
   const closeTime = opHours?.close ?? monday?.close ?? "23:00";
   const venueOpeningHours = `Mo-Su ${openTime}-${closeTime}`;
 
+  const citySlug = normalizeCityToSlug(turf.city);
+
   return (
     <div className="flex flex-col min-h-screen bg-bg text-text-main">
       <BreadcrumbListSchema items={[
         { name: "Home", url: "https://turfzo.app" },
         { name: "Explore", url: "https://turfzo.app/explore" },
-        { name: city, url: `https://turfzo.app/cities/${city.toLowerCase()}` },
+        ...(citySlug ? [{ name: city, url: `https://turfzo.app/cities/${citySlug}` }] : []),
         { name: turf.name, url: `https://turfzo.app/venues/${venueId}` },
       ]} />
       <SportsActivityLocationSchema
@@ -141,7 +148,7 @@ export default async function VenuePage({ params, searchParams }: Props) {
             <div className="absolute inset-0 bg-cover bg-center opacity-25 dark:opacity-40" style={{ backgroundImage: `url(${encodeURI(venueImage)})` }} />
             <div className="absolute inset-0 bg-gradient-to-t from-bg via-bg/85 to-bg/40 dark:from-bg dark:via-bg/60 dark:to-transparent" />
             <div className="absolute bottom-0 left-0 right-0 p-8">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-surface border border-border-default text-xs font-bold text-brand-lime mb-4">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-surface border border-border-default text-xs font-bold text-brand-text mb-4">
                 <MapPin className="w-3.5 h-3.5" /> {city}
               </span>
               <h1 className="font-sans text-4xl font-extrabold text-text-main tracking-tight mb-2">

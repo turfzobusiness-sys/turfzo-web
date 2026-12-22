@@ -32,6 +32,8 @@ import {
   XCircle,
 } from "lucide-react";
 import { toast } from "sonner";
+import { getErrorMessage } from "@/lib/errors";
+import { MockConvexHttpClient } from "@/lib/mock-convex";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -214,6 +216,7 @@ export default function BookingsView({
   } | null;
 }) {
   const api = useMemo(() => createOwnerApi(apiCtx), [apiCtx]);
+  const isMockApi = apiCtx.client instanceof MockConvexHttpClient;
   const [rows, setRows] = useState<OwnerBooking[] | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -230,11 +233,7 @@ export default function BookingsView({
       let merged: OwnerBooking[] = [];
       if (venues.length > 0) {
         const perVenue = await Promise.all(
-          venues.map((v) =>
-            api
-              .bookingsForTurf(v._id, 100)
-              .catch(() => [] as OwnerBooking[]),
-          ),
+          venues.map((v) => api.bookingsForTurf(v._id, 100)),
         );
         // Dedupe by id: a booking must render once even if two venue
         // responses overlap (pagination/fixture leakage), otherwise React
@@ -247,16 +246,21 @@ export default function BookingsView({
           b.start_time.localeCompare(a.start_time),
         );
       }
-      setRows(merged.length > 0 ? merged : FALLBACK_BOOKINGS);
+      setRows(merged.length > 0 ? merged : isMockApi ? FALLBACK_BOOKINGS : []);
       setError(null);
     } catch (err) {
       console.error("Owner bookings load failed:", err);
-      setRows(FALLBACK_BOOKINGS);
-      setError(null);
+      if (isMockApi) {
+        setRows(FALLBACK_BOOKINGS);
+        setError(null);
+      } else {
+        setRows([]);
+        setError(getErrorMessage(err, "Could not load bookings. Please try again."));
+      }
     } finally {
       setLoading(false);
     }
-  }, [venues, api]);
+  }, [venues, api, isMockApi]);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- mount/venue refetch
@@ -275,9 +279,7 @@ export default function BookingsView({
       await load();
     } catch (err) {
       console.error(`Booking action failed (${label}):`, err);
-      toast.error(
-        err instanceof Error ? err.message : "That action did not go through.",
-      );
+      toast.error(getErrorMessage(err, "That action did not go through."));
     } finally {
       setBusyId(null);
     }

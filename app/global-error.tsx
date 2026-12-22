@@ -13,7 +13,10 @@ export default function GlobalErrorBoundary({
     console.error("[global-error.tsx]", error);
   }, [error]);
   return (
-    <html>
+    <html lang="en">
+      <head>
+        <title>Something went wrong — Turfzo</title>
+      </head>
       <body
         style={{
           backgroundColor: "#000000",

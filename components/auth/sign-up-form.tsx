@@ -32,6 +32,15 @@ export function SignUpForm({ onSuccess, role }: { onSuccess?: () => void; role?:
   const [phone, setPhone] = React.useState("");
   const [otp, setOtp] = React.useState("");
   const [countdown, setCountdown] = React.useState(0);
+  const finishTimerRef = React.useRef<number | null>(null);
+
+  React.useEffect(() => {
+    return () => {
+      if (finishTimerRef.current !== null) {
+        window.clearTimeout(finishTimerRef.current);
+      }
+    };
+  }, []);
 
   React.useEffect(() => {
     if (countdown <= 0) return;
@@ -142,13 +151,13 @@ export function SignUpForm({ onSuccess, role }: { onSuccess?: () => void; role?:
   };
 
   const finish = () => {
-    setTimeout(() => {
+    finishTimerRef.current = window.setTimeout(() => {
       closeAuthModal();
       const target = safeRedirectTarget(returnTo);
       if (target) {
         router.push(target);
       }
-    }, 2000);
+    }, 300);
   };
 
   const handleGoogle = async () => {
@@ -324,9 +333,9 @@ export function SignUpForm({ onSuccess, role }: { onSuccess?: () => void; role?:
                   type={showPassword ? "text" : "password"}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Password (min 6 chars)"
+                  placeholder="Password (min 8 chars, 1 uppercase, 1 number)"
                   required
-                  minLength={6}
+                  minLength={8}
                   autoComplete="new-password"
                   className="w-full rounded-md border border-border-default bg-bg py-2.5 pl-10 pr-10 font-sans text-sm text-text-main placeholder:text-text-muted focus:border-border-strong focus:outline-none focus:ring-1 focus:ring-border-strong transition-all duration-200"
                 />

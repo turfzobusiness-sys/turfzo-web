@@ -27,6 +27,8 @@ import {
   Wallet,
 } from "lucide-react";
 import { toast } from "sonner";
+import { getErrorMessage } from "@/lib/errors";
+import { MockConvexHttpClient } from "@/lib/mock-convex";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -91,6 +93,7 @@ export default function EarningsView({
   apiCtx: OwnerApiCtx;
 }) {
   const api = useMemo(() => createOwnerApi(apiCtx), [apiCtx]);
+  const isMockApi = apiCtx.client instanceof MockConvexHttpClient;
   const [payouts, setPayouts] = useState<OwnerPayout[] | null>(null);
   const [details, setDetails] = useState<PayoutDetails | null>(null);
   const [loading, setLoading] = useState(false);
@@ -145,18 +148,16 @@ const FALLBACK_PAYOUT_DETAILS: PayoutDetails = {
     setLoading(true);
     try {
       const [payoutRes, detailsRes] = await Promise.all([
-        api.payouts(ownerId, 50).catch(() => ({
-          payouts: [] as OwnerPayout[],
-          continueCursor: null,
-          isDone: true,
-        })),
-        api.payoutDetails().catch(() => null),
+        api.payouts(ownerId, 50),
+        api.payoutDetails(),
       ]);
       const finalPayouts =
         payoutRes.payouts && payoutRes.payouts.length > 0
           ? payoutRes.payouts
-          : FALLBACK_PAYOUTS;
-      const finalDetails = detailsRes ?? FALLBACK_PAYOUT_DETAILS;
+          : isMockApi
+            ? FALLBACK_PAYOUTS
+            : [];
+      const finalDetails = detailsRes ?? (isMockApi ? FALLBACK_PAYOUT_DETAILS : null);
       setPayouts(finalPayouts);
       setDetails(finalDetails);
       if (finalDetails) {
@@ -172,14 +173,20 @@ const FALLBACK_PAYOUT_DETAILS: PayoutDetails = {
         if (finalDetails.upi_id && !finalDetails.bank_account_number)
           setMethod("upi");
       }
-    } catch {
-      setPayouts(FALLBACK_PAYOUTS);
-      setDetails(FALLBACK_PAYOUT_DETAILS);
+    } catch (err) {
+      if (isMockApi) {
+        setPayouts(FALLBACK_PAYOUTS);
+        setDetails(FALLBACK_PAYOUT_DETAILS);
+      } else {
+        setPayouts([]);
+        setDetails(null);
+        toast.error(getErrorMessage(err, "Could not load payout history."));
+      }
     } finally {
       setLoading(false);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ownerId]);
+  }, [ownerId, isMockApi]);
 
   useEffect(() => {
     // Mount/owner-change fetch: rows land in async callbacks; the rule's
@@ -247,9 +254,7 @@ const FALLBACK_PAYOUT_DETAILS: PayoutDetails = {
       await load();
     } catch (err) {
       console.error("Payout request failed:", err);
-      toast.error(
-        err instanceof Error ? err.message : "Could not submit that payout.",
-      );
+      toast.error(getErrorMessage(err, "Could not submit that payout."));
     } finally {
       setSubmitting(false);
     }
