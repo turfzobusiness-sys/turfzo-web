@@ -15,7 +15,6 @@
     "preflight": "node scripts/preflight.mjs",
     "env:diff": "node scripts/env-diff.mjs",
     "env:diff:strict": "node scripts/env-diff.mjs --strict",
-    "env:sync": "node scripts/vercel-env-sync.mjs",
     "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
     "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
     "upload": "opennextjs-cloudflare build && opennextjs-cloudflare upload",
@@ -52,7 +51,6 @@
     "tailwindcss": "^4",
     "tw-animations": "^2.0.0",
     "typescript": "^5",
-    "vercel": "^54.7.1",
     "vitest": "^4.1.10",
     "wrangler": "^4.103.0"
   }
