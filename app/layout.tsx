@@ -10,6 +10,7 @@ import { AnalyticsProvider } from "@/components/AnalyticsProvider";
 import { AuthModal } from "@/components/ui/auth-modal";
 import { Toaster } from "@/components/ui/toaster";
 import { DatadogAppRouter } from "@datadog/browser-rum-nextjs";
+import { GoogleAnalytics } from "@next/third-parties/google";
 
 const nunito = Nunito({
   subsets: ["latin"],
@@ -145,6 +146,9 @@ export default function RootLayout({
         />
       </head>
       <body suppressHydrationWarning className="min-h-full flex flex-col bg-bg text-text-main selection:bg-brand-lime/30 selection:text-text-main">
+        {process.env.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID ? (
+          <GoogleAnalytics gaId={process.env.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID} />
+        ) : null}
         <DatadogAppRouter />
         <ThemeProvider>
           <AuthProvider>
