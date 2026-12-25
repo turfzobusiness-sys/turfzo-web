@@ -4,14 +4,16 @@ import { buildOpenGraph } from "@/lib/seo";
 export const revalidate = 300;
 
 export const metadata: Metadata = {
-  title: { absolute: "Turfzo | Turf Booking & Sports Venue Platform in India" },
+  title: {
+    absolute: "Turf Booking Online | Cricket Turf, Football Ground & Badminton",
+  },
   description:
-    "Book football turfs, cricket grounds, badminton courts and tennis venues online. Live hourly calendars, waitlists, promo codes and owner software on Turfzo.",
+    "Book cricket turf, football grounds, badminton courts and tennis venues near you. Compare live hourly rates and slots, and book online in minutes on Turfzo.",
   alternates: { canonical: "https://turfzo.app" },
   openGraph: buildOpenGraph({
-    title: "Turfzo | Turf Booking & Sports Venue Platform in India",
+    title: "Turf Booking Online | Cricket Turf, Football Ground & Badminton",
     description:
-      "Book football turfs, cricket grounds, badminton courts and tennis venues online. Live hourly calendars, waitlists, promo codes and owner software on Turfzo.",
+      "Book cricket turf, football grounds, badminton courts and tennis venues near you. Compare live hourly rates and slots, and book online in minutes on Turfzo.",
     url: "https://turfzo.app",
   }),
 };

@@ -24,6 +24,7 @@
     "@cashfreepayments/cashfree-js": "^1.0.7",
     "@datadog/browser-rum": "^7.3.0",
     "@datadog/browser-rum-nextjs": "^7.3.0",
+    "@next/third-parties": "^16.5.3",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "firebase": "12.14.0",

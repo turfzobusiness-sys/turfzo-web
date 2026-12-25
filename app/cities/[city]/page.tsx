@@ -51,8 +51,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!data) notFound();
   const indexable = await isCityIndexable(citySlug);
   const label = data.displayName ?? data.name;
-  const title = `Turf Booking in ${label} — Areas, Sports & Booking Tips`;
-  const description = `Turf booking guide for ${label}: where turfs cluster, which sports are popular, when to book, and live slot availability. Every listing shows its own hourly rate, amenities and availability.`;
+  const title = `Turf Booking in ${label} — Football, Cricket & Badminton`;
+  const description = `Book football turfs, cricket grounds, badminton courts and tennis venues in ${label}. Compare hourly rates, live slots and areas, then book online with Turfzo.`;
   return {
     title,
     // No venue count and no invented "starting at" price — both were

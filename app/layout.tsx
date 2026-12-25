@@ -10,6 +10,7 @@ import { AnalyticsProvider } from "@/components/AnalyticsProvider";
 import { AuthModal } from "@/components/ui/auth-modal";
 import { Toaster } from "@/components/ui/toaster";
 import { DatadogAppRouter } from "@datadog/browser-rum-nextjs";
+import { GoogleAnalytics } from "@next/third-parties/google";
 
 const nunito = Nunito({
   subsets: ["latin"],
@@ -26,11 +27,11 @@ const SITE_URL = "https://turfzo.app";
 
 export const metadata: Metadata = {
   title: {
-    default: "Turfzo | Book Premium Turfs & Sports Venues Instantly",
+    default: "Turfzo | Turf Booking Online — Cricket Turf, Football & Badminton",
     template: "%s | Turfzo",
   },
   description:
-    "Turfzo is India's turf and sports venue booking platform. Find football turfs, cricket grounds, badminton courts and tennis venues with per-hour pricing and live availability.",
+    "Book cricket turf, football grounds, badminton courts and tennis venues near you. Compare live hourly rates and slots, and book online in minutes on Turfzo.",
   keywords: [
     "turf booking",
     "football turf near me",
@@ -55,9 +56,9 @@ export const metadata: Metadata = {
     locale: "en_IN",
     url: SITE_URL,
     siteName: "Turfzo",
-    title: "Turfzo | Book Premium Turfs & Sports Venues Instantly",
+    title: "Turf Booking Online | Cricket Turf, Football Ground & Badminton",
     description:
-      "India's turf and sports venue booking platform. Find football turfs, cricket grounds and badminton courts with per-hour pricing.",
+      "Book cricket turf, football grounds, badminton courts and tennis venues near you. Compare live hourly rates and slots, and book online in minutes on Turfzo.",
     images: [
       {
         // 1200x630 raster JPG generated from the stadium artwork. Crawlers
@@ -71,9 +72,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Turfzo | Book Premium Turfs & Sports Venues Instantly",
+    title: "Turf Booking Online | Cricket Turf, Football Ground & Badminton",
     description:
-      "India's turf and sports venue booking platform. Find football turfs, cricket grounds and badminton courts.",
+      "Book cricket turf, football grounds, badminton courts and tennis venues near you. Compare live hourly rates and slots, and book online in minutes on Turfzo.",
     images: [`${SITE_URL}/og-cover.jpg`],
   },
   robots: {
@@ -145,6 +146,9 @@ export default function RootLayout({
         />
       </head>
       <body suppressHydrationWarning className="min-h-full flex flex-col bg-bg text-text-main selection:bg-brand-lime/30 selection:text-text-main">
+        {process.env.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID ? (
+          <GoogleAnalytics gaId={process.env.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID} />
+        ) : null}
         <DatadogAppRouter />
         <ThemeProvider>
           <AuthProvider>

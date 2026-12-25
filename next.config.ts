@@ -38,6 +38,7 @@ const scriptSrc = [
   "'unsafe-inline'",
   !isProd ? "'unsafe-eval'" : "",
   "https://sdk.cashfree.com",
+  "https://www.googletagmanager.com",
   "https://*.cashfree.com",
   "https://*.convex.cloud",
   "https://apis.google.com",
@@ -59,7 +60,7 @@ const csp = [
   "default-src 'self'",
   `script-src ${scriptSrc}`,
   "frame-src 'self' https://challenges.cloudflare.com https://api.cashfree.com https://sandbox.cashfree.com https://*.cashfree.com https://*.firebaseapp.com https://*.firebaseauth.com",
-  `connect-src 'self' https://challenges.cloudflare.com https://*.cashfree.com https://api.cashfree.com https://sandbox.cashfree.com https://*.convex.cloud https://*.convex.site wss://*.convex.cloud https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebaseapp.com https://*.firebaseauth.com https://*.datadoghq.com https://browser-intake-us5-datadoghq.com ${posthogOrigin}`,
+  `connect-src 'self' https://challenges.cloudflare.com https://www.google-analytics.com https://region1.google-analytics.com https://*.analytics.google.com https://*.cashfree.com https://api.cashfree.com https://sandbox.cashfree.com https://*.convex.cloud https://*.convex.site wss://*.convex.cloud https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebaseapp.com https://*.firebaseauth.com https://*.datadoghq.com https://browser-intake-us5-datadoghq.com ${posthogOrigin}`,
   // Scoped to self + the known Convex deployments' storage/API hosts plus
   // Google avatars — no blanket https: (that would let any third-party host
   // track pixels).

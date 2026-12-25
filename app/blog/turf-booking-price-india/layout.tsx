@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Turf Booking Price in India [2026 Guide] | City-wise Pricing",
+  title: { absolute: "Turf Booking Price in India 2026: ₹400–₹2,500/Hour" },
   description:
-    "How much does turf booking cost in India? See typical hourly price ranges for football, cricket and badminton across major Indian cities.",
+    "Hourly turf booking prices in India for 2026: football ₹800–₹2,000, cricket ₹500–₹1,500, badminton ₹300–₹800, plus city-wise rates for 8 cities.",
   alternates: { canonical: "https://turfzo.app/blog/turf-booking-price-india" },
   openGraph: {
-    title: "Turf Booking Price in India [2026 Guide]",
+    title: "Turf Booking Price in India 2026: ₹400–₹2,500/Hour",
     description:
-      "Typical turf booking prices across Indian cities for football, cricket and badminton.",
+      "City-wise turf booking prices for football, cricket and badminton across India in 2026.",
     url: "https://turfzo.app/blog/turf-booking-price-india",
     images: [
       {
