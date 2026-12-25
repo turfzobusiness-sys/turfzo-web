@@ -47,6 +47,23 @@ const SPORT_SCENE: Record<string, string> = {
     "Multipurpose turfs convert between football, box cricket and training formats. They suit mixed groups, corporate sports days and multi-sport sessions, but the available markings and equipment vary by venue — confirm the setup before booking.",
 };
 
+/** Search-friendly booking labels per sport (used in page title/description). */
+const SPORT_BOOKING_LABEL: Record<string, string> = {
+  football: "Football Turf Booking",
+  cricket: "Cricket Turf Booking",
+  badminton: "Badminton Court Booking",
+  tennis: "Tennis Court Booking",
+  multipurpose: "Multipurpose Turf Booking",
+};
+
+const SPORT_NOUN: Record<string, string> = {
+  football: "football turf",
+  cricket: "cricket turf",
+  badminton: "badminton court",
+  tennis: "tennis court",
+  multipurpose: "multipurpose turf",
+};
+
 type Props = { params: Promise<{ city: string; sport: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -59,8 +76,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const label = data.displayName ?? data.name;
 
   const indexable = await isCitySportIndexable(citySlug, sportSlug);
-  const title = `Book ${formattedSport} Turfs in ${label} — Prices & Areas`;
-  const description = `Looking for ${formattedSport.toLowerCase()} in ${label}? See every Turfzo listing's hourly rate, amenities and live slot availability, then book online.`;
+  const bookingLabel =
+    SPORT_BOOKING_LABEL[sportSlug] ?? `${formattedSport} Turf Booking`;
+  const sportNoun = SPORT_NOUN[sportSlug] ?? "sports venue";
+  const title = `${bookingLabel} in ${label} — Prices & Live Slots`;
+  const description = `Find a ${sportNoun} in ${label}. Compare hourly rates, amenities and live slot availability for every Turfzo listing, then book online in minutes.`;
 
   return {
     title,

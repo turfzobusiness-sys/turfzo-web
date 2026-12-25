@@ -1,9 +1,29 @@
+import type { Metadata } from "next";
 import ExploreClient from "@/components/explore/explore-client";
 import { convexClient } from "@/lib/convex";
 import { isTestVenue } from "@/lib/venue-utils";
 import type { Turf } from "@/lib/types";
 
 export const revalidate = 300;
+
+type ExplorePageProps = {
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
+};
+
+/**
+ * /explore?city=...&sport=...&turfId=... URLs are client-side filtered views
+ * of the same listing page. Keep /explore itself indexable, but keep the
+ * query-string variants out of the index: Google was reporting dozens of
+ * them as Soft 404 / "Alternative page with proper canonical tag".
+ */
+export async function generateMetadata({
+  searchParams,
+}: ExplorePageProps): Promise<Metadata> {
+  const params = searchParams ? await searchParams : {};
+  return Object.keys(params).length > 0
+    ? { robots: { index: false, follow: true } }
+    : {};
+}
 
 export default async function ExplorePage() {
   let initialTurfs: Turf[] | undefined;
